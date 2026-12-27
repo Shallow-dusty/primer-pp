@@ -1,5 +1,6 @@
 const { before, describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+require('./helpers/browser_locale.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');

@@ -192,14 +192,14 @@ export function createPanelPresenter(options = {}) {
     }
 
     function renderStats(pane) {
-        pane.appendChild(sectionTitle('Statistics'));
+        pane.appendChild(sectionTitle(t('统计', 'Statistics')));
         const chatId = core.getChatId();
         pane.append(
-            selectableRow('Today', 'today', counter.getTodayMessages()),
+            selectableRow(t('今天', 'Today'), 'today', counter.getTodayMessages()),
             passiveRow(t('配额窗口', 'Quota Window'), formatQuotaWindow(counter.getQuotaWindowState())),
-            selectableRow('Current Chat', 'chat', chatId ? (counter.state.chats[chatId] || 0) : 0),
-            selectableRow('Chats Created', 'chatsCreated', counter.state.totalChatsCreated),
-            selectableRow('Lifetime', 'total', counter.state.total)
+            selectableRow(t('当前对话', 'Current Chat'), 'chat', chatId ? (counter.state.chats[chatId] || 0) : 0),
+            selectableRow(t('创建对话数', 'Chats Created'), 'chatsCreated', counter.state.totalChatsCreated),
+            selectableRow(t('历史总计', 'Lifetime'), 'total', counter.state.total)
         );
         renderModelBreakdown(pane);
         renderProfiles(pane);
@@ -240,7 +240,13 @@ export function createPanelPresenter(options = {}) {
             sub = t('历史总计', 'Lifetime History');
             button = t('清空历史', 'Clear History');
         }
-        return { isMe, value, sub, button, disabled };
+        // A zero-count reset is a no-op; disable it but keep its real label
+        // instead of falling through to the read-only "View Only" copy.
+        const resettable = counter.state.viewMode === 'today'
+            || counter.state.viewMode === 'chat'
+            || counter.state.viewMode === 'total';
+        const empty = isMe && resettable && typeof value === 'number' && value <= 0;
+        return { isMe, value, sub, button, disabled: disabled || empty, empty };
     }
 
     function update() {
@@ -330,13 +336,15 @@ export function createPanelPresenter(options = {}) {
         if (previous.button !== view.button || previous.disabled !== view.disabled || previous.resetStep !== counter.state.resetStep) {
             elements.action.disabled = view.disabled;
             if (view.disabled) {
-                elements.action.textContent = t('仅查看', 'View Only');
+                elements.action.textContent = view.empty ? view.button : t('仅查看', 'View Only');
                 elements.action.className = 'g-btn disabled';
             } else if (counter.state.resetStep === 0) {
                 elements.action.textContent = view.button;
                 elements.action.className = 'g-btn';
             } else {
-                elements.action.textContent = counter.state.resetStep === 1 ? 'Sure?' : 'Really?';
+                elements.action.textContent = counter.state.resetStep === 1
+                    ? t('确认？', 'Sure?')
+                    : t('再次确认？', 'Really?');
                 elements.action.className = `g-btn danger-${counter.state.resetStep}`;
             }
             Object.assign(previous, {

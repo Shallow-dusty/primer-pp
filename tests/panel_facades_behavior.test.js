@@ -272,7 +272,7 @@ describe('PanelUI injected shell ports', () => {
                 presenter.renderStats(stats);
                 stats.querySelectorAll('button').find(button => button.textContent.includes('统计')).click();
                 stats.querySelector('.panel-settings-trigger').click();
-                stats.querySelectorAll('button').find(button => button.textContent.startsWith('Today')).click();
+                stats.querySelectorAll('button').find(button => button.textContent.startsWith('今天')).click();
                 assert.deepEqual(calls, ['dashboard', 'settings', 'details']);
             } finally {
                 PanelUI.openDashboard = originalDashboard;
@@ -284,7 +284,10 @@ describe('PanelUI injected shell ports', () => {
             assert.ok(errors.some(args => String(args[0]).includes('Details pane render error')));
             const statsPane = document.createElement('div');
             PanelUI._renderStatsTab(statsPane);
-            assert.match(statsPane.textContent, /Statistics/);
+            for (const label of ['统计', '今天', '当前对话', '创建对话数', '历史总计']) {
+                assert.ok(statsPane.textContent.includes(label), label);
+            }
+            assert.doesNotMatch(statsPane.textContent, /Statistics|Current Chat|Chats Created/);
             assert.equal(PanelUI.createSectionTitle('Section').textContent, 'Section');
             assert.match(PanelUI._formatQuotaWindowText({ windowLabel: 'Daily', remainingLabel: 'now' }), /Daily/);
             assert.match(PanelUI.createPassiveRow('A', 'B').textContent, /AB/);
@@ -293,6 +296,9 @@ describe('PanelUI injected shell ports', () => {
             document.getElementById('g-big-display').remove();
             NativeUI.setLocale('en');
             PanelUI.create();
+            const englishStats = document.createElement('div');
+            PanelUI._renderStatsTab(englishStats);
+            assert.match(englishStats.textContent, /Statistics.*Today.*Current Chat.*Chats Created.*Lifetime/s);
 
             const pane = document.getElementById('g-details-pane');
             pane.classList.remove('expanded');

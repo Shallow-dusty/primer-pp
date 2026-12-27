@@ -59,10 +59,12 @@ describe('main panel semantic controls', () => {
         assert.match(presenterSource, /row\.setAttribute\('aria-pressed'/);
     });
 
-    it('keeps icon-only settings named and raises panel readability and hit targets', () => {
+    it('keeps the 200px desktop panel compact and the modal controls at 44px', () => {
         assert.match(presenterSource, /settings\.setAttribute\('aria-label', t\('打开设置', 'Open settings'\)\)/);
-        assert.match(styleSource, /width: min\(264px, calc\(100vw - 24px\)\)/);
-        assert.match(styleSource, /--panel-control-height: max\(var\(--primer-ui-control-height-md, 40px\), 44px\)/);
+        assert.match(styleSource, /width: min\(200px, calc\(100vw - 24px\)\)/);
+        assert.match(styleSource, /--panel-control-height: 36px/);
+        assert.match(styleSource, /\.gemini-toggle-btn\s*\{[^}]*height: var\(--panel-control-height\)/);
+        assert.match(styleSource, /\.gemini-details-view button\s*\{[^}]*min-height: var\(--panel-control-height\)/);
         assert.match(styleSource, /font-family: var\(--primer-ui-font-family/);
         assert.match(styleSource, /font-size: var\(--primer-ui-font-size-sm, 13px\)/);
         assert.match(styleSource, /\.gemini-toggle-btn:focus-visible/);
@@ -72,6 +74,7 @@ describe('main panel semantic controls', () => {
         const quotaLabelRule = styleSource.match(/\.quota-label\s*\{[^}]*\}/)?.[0] || '';
         const sectionTitleRule = styleSource.match(/\.section-title\s*\{[^}]*\}/)?.[0] || '';
         assert.match(quotaLabelRule, /color: var\(--text-sub\)/);
+        assert.match(quotaLabelRule, /font-size: 10px/);
         assert.match(sectionTitleRule, /color: var\(--text-sub\)/);
         assert.doesNotMatch(quotaLabelRule, /opacity:/);
         assert.doesNotMatch(sectionTitleRule, /opacity:/);

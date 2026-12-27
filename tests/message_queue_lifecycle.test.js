@@ -1,5 +1,6 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+require('./helpers/browser_locale.js');
 
 const queueFeature = import('../src/features/message_queue/index.js');
 const queueModule = import('../src/modules/message_queue.js');

@@ -40,7 +40,8 @@ export const THEMES = {
             '--primer-border': '#00ff41',
             '--primer-border-highlight': 'inset 1px 1px 0 rgba(0,255,65,0.15)',
             '--primer-text-main': '#00ff41',
-            '--primer-text-sub': '#008F11',
+            /* #008F11 was 4.65:1 on #0a0a0a — marginal at micro sizes; #27c93f is 8.97:1. */
+            '--primer-text-sub': '#27c93f',
             '--primer-accent': '#00ff41',
             '--primer-btn-bg': '#0d0d0d',
             '--primer-row-hover': '#1a1a1a',

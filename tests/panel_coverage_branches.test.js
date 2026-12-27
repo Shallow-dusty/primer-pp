@@ -175,6 +175,18 @@ function settingsBranchOptions(document, overrides = {}) {
 }
 
 describe('panel shell defensive and fallback branches', () => {
+    it('renders the detail fallback with no optional error handler', () => {
+        const { document } = createFakeDom();
+        const pane = document.createElement('div');
+        const details = shell.createDetailsController({
+            document, translate: (_zh, en) => en, createIcon: iconFactory(document),
+            renderContent() { throw new Error('No detail data'); }
+        });
+        details.render(pane, [{ id: 'stats', label: 'Stats' }]);
+        assert.match(pane.textContent, /Details unavailable/);
+        details.destroy();
+    });
+
     it('validates support-dialog, presenter, settings, and tour dependencies', () => {
         const { document, window } = createFakeDom();
         const createIcon = iconFactory(document);
@@ -641,6 +653,31 @@ describe('dashboard and presenter residual behavior', () => {
 });
 
 describe('tour residual behavior', () => {
+    it('themes the tooltip and completes an offscreen tour without a frame provider', t => {
+        const { document, window } = createFakeDom();
+        const target = document.createElement('button');
+        target.id = 'outside';
+        target.rect = { top: -60, bottom: -20, left: 20, right: 60, width: 40, height: 40 };
+        document.body.appendChild(target);
+        const { ui } = createUiStub(document);
+        let tooltip;
+        const controller = shell.createTourController({
+            steps: [{ sel: '#outside', zh: '目标', en: 'Target' }],
+            ui, getDocument: () => document, getWindow: () => window,
+            applyTheme(element) { tooltip = element; }
+        });
+        const complete = t.mock.fn();
+        const timer = t.mock.method(globalThis, 'setTimeout', () => 1);
+        controller.start(complete);
+        assert.equal(tooltip.getAttribute('role'), 'dialog');
+        assert.match(tooltip.style.cssText, /background:var\(--bg,/);
+        assert.equal(target.scrollCalls, 1);
+        assert.equal(tooltip.isConnected, false);
+        assert.equal(timer.mock.callCount(), 1);
+        assert.deepEqual(timer.mock.calls[0].arguments, [complete, 500]);
+        assert.equal(complete.mock.callCount(), 0);
+    });
+
     it('covers storage failures, navigation controls, keyboard, resize, placement, and completion', () => {
         const { document, window } = createFakeDom();
         window.innerWidth = 220;

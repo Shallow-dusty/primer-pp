@@ -3,9 +3,11 @@ export function createPanelShellCss(panelId) {
             #${panelId} {
                 --bg: #202124; --text-main: #fff; --text-sub: #ccc; --accent: #8ab4f8;
                 --blur: 18px; --saturate: 180%;
-                --panel-control-height: max(var(--primer-ui-control-height-md, 40px), 44px);
-                position: fixed; z-index: 2147483647;
-                width: min(264px, calc(100vw - 24px));
+                /* Desktop floating-console density: 36px rows, not mobile 44px targets. */
+                --panel-control-height: 36px;
+                /* Stay under the dialog portal (2147483647) so modals always paint above the panel. */
+                position: fixed; z-index: 2147483000;
+                width: min(200px, calc(100vw - 24px));
                 background: var(--bg);
                 backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
                 -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
@@ -23,25 +25,25 @@ export function createPanelShellCss(panelId) {
                             box-shadow 0.4s cubic-bezier(0.19, 1, 0.22, 1),
                             transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
             }
+            /* No hover translation: a fixed panel must never chase the cursor. */
             #${panelId}:hover {
                 box-shadow: var(--shadow-hover, var(--shadow)), var(--border-highlight, inset 0 0 0 transparent);
-                transform: translateY(-2px);
             }
             .gemini-header {
-                padding: 8px 12px; cursor: grab;
+                padding: 6px 10px; cursor: grab;
                 background: var(--header-bg, rgba(255, 255, 255, 0.03));
                 border-bottom: 1px solid var(--header-border, rgba(255, 255, 255, 0.05));
-                display: flex; align-items: center; justify-content: space-between; min-height: 48px;
+                display: flex; align-items: center; justify-content: space-between; min-height: 40px;
             }
             .user-capsule {
                 display: flex; align-items: center; gap: 4px;
-                font-size: 12px; color: var(--text-sub);
+                font-size: 11px; color: var(--text-sub);
                 background: var(--badge-bg, rgba(255,255,255,0.05));
                 padding: 2px 8px; border-radius: 12px; border: 1px solid transparent;
-                max-width: 188px; overflow: hidden;
+                max-width: 140px; overflow: hidden;
             }
             .acct-badge-inline {
-                font-size: 8px; font-weight: 600; letter-spacing: 0.4px;
+                font-size: 9px; font-weight: 600; letter-spacing: 0.4px;
                 padding: 1px 5px; border-radius: 10px;
                 background: var(--badge-bg, rgba(255,255,255,0.06));
                 color: var(--text-sub);
@@ -69,7 +71,7 @@ export function createPanelShellCss(panelId) {
             }
             .gemini-toggle-btn:hover { opacity: 1; color: var(--accent); }
             .gemini-toggle-btn[aria-expanded="true"] { background: var(--row-hover); color: var(--accent); opacity: 1; }
-            .gemini-main-view { padding: 12px 14px 14px; text-align: center; }
+            .gemini-main-view { padding: 10px 12px 12px; text-align: center; }
             .gemini-big-num {
                 font-size: 40px; font-weight: 400; color: var(--text-main); line-height: 1;
                 margin-bottom: 4px; text-shadow: 0 0 20px rgba(128, 128, 128, 0.1);
@@ -90,7 +92,7 @@ export function createPanelShellCss(panelId) {
                 margin-bottom: 6px;
             }
             .model-badge {
-                font-size: 9px; font-weight: 700; letter-spacing: 0.6px;
+                font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
                 padding: 2px 7px; border-radius: 6px;
                 line-height: 1.4;
                 border: 1px solid var(--divider, rgba(255,255,255,0.15));
@@ -106,13 +108,13 @@ export function createPanelShellCss(panelId) {
                             background 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             }
             .quota-label {
-                font-size: 9px; color: var(--text-sub);
-                margin-bottom: 8px; font-family: monospace;
+                font-size: 10px; color: var(--text-sub);
+                margin-bottom: 8px; font-variant-numeric: tabular-nums;
             }
 
             .gemini-sub-info {
-                font-size: 12px; color: var(--text-sub); margin-bottom: 8px;
-                font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                font-size: 11px; color: var(--text-sub); margin-bottom: 8px;
+                font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             }
             .gemini-details-view {
                 height: 0; opacity: 0; overflow: hidden; background: var(--detail-bg, rgba(0,0,0,0.1));
@@ -143,7 +145,7 @@ export function createPanelShellCss(panelId) {
             .detail-row.active-mode { background: rgba(138, 180, 248, 0.15); color: var(--accent); font-weight: 500; }
             .user-row { justify-content: flex-start; gap: 6px; }
             .user-row.is-me { border-left: 2px solid var(--accent); }
-            .user-indicator { font-size: 8px; padding: 1px 4px; border-radius: 4px; background: var(--accent); color: #000; }
+            .user-indicator { font-size: 9px; padding: 1px 4px; border-radius: 4px; background: var(--accent); color: #000; }
             .g-btn {
                 background: var(--btn-bg); border: 1px solid transparent;
                 box-sizing: border-box;
@@ -173,7 +175,7 @@ export function createPanelShellCss(panelId) {
             .g-btn.disabled { opacity: 0.5; cursor: not-allowed; }
             .panel-detail-actions { display: flex; gap: 8px; }
             .panel-detail-actions > .g-btn:first-child { flex: 1; }
-            .panel-settings-trigger { width: 44px; min-width: 44px; padding-inline: 0; }
+            .panel-settings-trigger { width: var(--panel-control-height); min-width: var(--panel-control-height); padding-inline: 0; }
             .primer-ui-visually-hidden {
                 position: absolute !important; width: 1px !important; height: 1px !important;
                 padding: 0 !important; margin: -1px !important; overflow: hidden !important;
@@ -270,13 +272,13 @@ export function createPanelShellCss(panelId) {
                 background: var(--code-bg, rgba(0,0,0,0.3)); border: 1px solid var(--divider, rgba(255,255,255,0.08));
                 border-radius: 8px; padding: 8px; max-height: 240px; overflow: auto;
                 font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-                font-size: 10px; color: var(--text-sub);
+                font-size: 11px; color: var(--text-sub);
             }
             .debug-log-item { padding: 2px 0; border-bottom: 1px dashed var(--divider, rgba(255,255,255,0.05)); }
             .debug-log-item:last-child { border-bottom: none; }
             .debug-filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
             .debug-filter-btn {
-                min-height: 44px; font-size: 10px; padding: 4px 8px; border-radius: 6px;
+                min-height: 44px; font-size: 11px; padding: 4px 8px; border-radius: 6px;
                 border: 1px solid var(--divider, rgba(255,255,255,0.1));
                 background: var(--input-bg, rgba(255,255,255,0.05));
                 color: var(--text-sub); cursor: pointer;
@@ -286,7 +288,7 @@ export function createPanelShellCss(panelId) {
                 background: var(--code-bg, rgba(0,0,0,0.3));
                 border: 1px solid var(--divider, rgba(255,255,255,0.1));
                 color: var(--text-main); border-radius: 6px; padding: 4px 8px;
-                font-size: 10px; width: 100%; min-height: 44px;
+                font-size: 11px; width: 100%; min-height: 44px;
             }
             .debug-level { font-weight: 700; letter-spacing: 0.3px; }
             .debug-level.error { color: #f28b82; }
@@ -303,7 +305,7 @@ export function createPanelShellCss(panelId) {
             .module-icon { font-size: 16px; display: inline-flex; align-items: center; }
             .module-text { display: flex; flex-direction: column; }
             .module-name { font-size: 12px; color: var(--text-main, #fff); }
-            .module-desc { font-size: 9px; color: var(--text-sub, #9aa0a6); opacity: 0.7; }
+            .module-desc { font-size: 10px; color: var(--text-sub, #9aa0a6); opacity: 0.7; }
             .toggle-switch {
                 position: relative; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0;
                 background: transparent; border-radius: 12px;
@@ -382,11 +384,11 @@ export function createPanelShellCss(panelId) {
 
             .heatmap-wrapper { display: flex; gap: 8px; }
             .heatmap-week-labels { display: flex; flex-direction: column; gap: 4px; padding-top: 18px; }
-            .week-label { height: 12px; font-size: 9px; line-height: 12px; color: var(--text-sub); opacity: 0.7; }
+            .week-label { height: 12px; font-size: 10px; line-height: 12px; color: var(--text-sub); opacity: 0.7; }
 
             .heatmap-main { display: flex; flex-direction: column; }
             .heatmap-months { display: flex; gap: 4px; margin-bottom: 6px; height: 12px; }
-            .month-label { width: 12px; font-size: 9px; color: var(--text-sub); overflow: visible; white-space: nowrap; }
+            .month-label { width: 12px; font-size: 10px; color: var(--text-sub); overflow: visible; white-space: nowrap; }
 
             /* Custom Tooltip */
             .g-tooltip {
@@ -508,7 +510,7 @@ export function createPanelShellCss(panelId) {
             }
             .onboarding-info-btn:hover { opacity: 1; color: var(--accent, #8ab4f8); }
             .gc-tour-button { min-height: 44px; }
-            .calibration-chat-hint { font-size: 9px; color: var(--text-sub); opacity: 0.5; margin-top: 2px; }
+            .calibration-chat-hint { font-size: 10px; color: var(--text-sub); opacity: 0.5; margin-top: 2px; }
             .calibration-apply { margin-top: 12px; font-weight: 600; }
 
             /* Native UI shared styles */

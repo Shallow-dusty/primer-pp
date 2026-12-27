@@ -178,7 +178,8 @@ describe('app smoke checks', () => {
 
         assert.match(panelStyles, /:focus-visible/);
         assert.match(panelStyles, /prefers-reduced-motion: reduce/);
-        assert.match(panelStyles, /\.panel-settings-trigger \{ width: 44px; min-width: 44px/);
+        assert.match(panelStyles, /--panel-control-height: 36px/);
+        assert.match(panelStyles, /\.panel-settings-trigger \{ width: var\(--panel-control-height\); min-width: var\(--panel-control-height\)/);
         assert.match(nativeUi, /trapFocus\(container\)/);
         assert.match(modalShell, /IconButton\(/);
         assert.match(settingsController, /ui\.openDialog\(/);

@@ -565,6 +565,8 @@ describe('panel shell primitives', () => {
         presenter.reset();
         presenter.update();
         assert.equal(layout.container.querySelector('#g-sub-info').textContent, 'ID: New Chat');
+        assert.equal(layout.container.querySelector('#g-action-btn').disabled, true);
+        assert.equal(layout.container.querySelector('#g-action-btn').textContent, 'Reset Chat');
         counter.state.viewMode = 'chatsCreated';
         presenter.reset();
         presenter.update();
