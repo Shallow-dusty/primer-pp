@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { gzipSync } = require('node:zlib');
-const { buildSync } = require('esbuild');
+const { buildSync, transformSync } = require('esbuild');
 
 const DEFAULT_ROOT = path.join(__dirname, '..');
 const USERSCRIPT_FILENAME = 'primer-pp.user.js';
@@ -22,14 +22,40 @@ function readText(fsImpl, file) {
     return fsImpl.readFileSync(file, 'utf8');
 }
 
-function outputText(result, label) {
+
+// Trial only. Recognize our three CSS template literals in the minified bundle.
+// Return the original if an interpolation cannot be preserved exactly.
+function compactStyles(code, transform = transformSync) {
+    const css = (text, minifyWhitespace) => transform(text, {
+        loader: 'css', charset: 'utf8', minifyWhitespace, legalComments: 'none', logLevel: 'silent'
+    }).code.trim();
+    for (const marker of ['--panel-control-height: 36px;', ':where(\n            .gc-filter-bar', ':host {\n  color: var(--primer-ui-color-text)']) {
+        const at = code.indexOf(marker);
+        if (at < 0 || at !== code.lastIndexOf(marker)) continue;
+        const start = code.lastIndexOf(String.fromCharCode(96), at);
+        const end = code.indexOf(String.fromCharCode(96), at);
+        if (start < 0 || end < 0) continue;
+        const raw = code.slice(start + 1, end);
+        const refs = [];
+        const input = raw.replace(/\$\{[A-Za-z_$][\w$]*\}/g, match => 'PANEL_SENTINEL_' + refs.push(match));
+        if (input.includes('${') || input.includes('\\') || input.length < 3000) continue;
+        const output = css(input, true);
+        if (css(input, false) !== css(output, false)) throw new Error('CSS normalization mismatch');
+        const restored = output.replace(/PANEL_SENTINEL_(\d+)/g, (_, i) => refs[Number(i) - 1]);
+        code = code.slice(0, start + 1) + restored + code.slice(end);
+    }
+    return code;
+}
+
+function outputText(result, label, compact = false) {
     if (!result || (result.errors && result.errors.length > 0)) {
         throw new Error(`${label} bundle reported errors`);
     }
     if (!result.outputFiles || result.outputFiles.length !== 1) {
         throw new Error(`${label} bundle did not produce exactly one output file`);
     }
-    return Buffer.from(result.outputFiles[0].contents).toString('utf8');
+    const code = Buffer.from(result.outputFiles[0].contents).toString('utf8');
+    return compact ? compactStyles(code) : code;
 }
 
 function normalizeSizeBudget(value, fallback, name) {
@@ -389,7 +415,7 @@ function prepareUserscript(options, sourceContract) {
             minify,
             { banner: { js: sourceContract.metadata } },
         ));
-        fsImpl.writeFileSync(artifact.stagedPath, outputText(result, 'Userscript'), 'utf8');
+        fsImpl.writeFileSync(artifact.stagedPath, outputText(result, 'Userscript', minify), 'utf8');
         validateUserscript(artifact.stagedPath, sourceContract.version, fsImpl);
         artifact.report = createArtifactReport(artifact.stagedPath, {
             budgetBytes: sizeBudgets.userscriptRawBytes,
@@ -423,7 +449,7 @@ function prepareExtension(options, sourceContract) {
             path.join(rootDir, 'src', 'main.js'),
             minify,
         ));
-        const mainCode = outputText(mainResult, 'Extension application');
+        const mainCode = outputText(mainResult, 'Extension application', minify);
 
         const combined = [
             '(async () => {',
@@ -527,6 +553,7 @@ function buildAll(options = {}) {
 }
 
 module.exports = {
+    compactStyles,
     BACKUP_PREFIX,
     DEFAULT_ARTIFACT_SIZE_BUDGETS,
     STAGE_PREFIX,

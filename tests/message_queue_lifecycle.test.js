@@ -396,6 +396,8 @@ describe('legacy Message Queue adapters', () => {
         });
         mode = { active: true, label: 'Canvas' };
         assert.equal(delivery.inspect().toolModeActive, true);
+        assert.equal(delivery.stage('while Canvas is active').ok, false);
+        mode = null;
         const staged = delivery.stage('delivery text');
         assert.equal(staged.ok, true);
         assert.equal(staged.reason, '');

@@ -1,3 +1,4 @@
+import { watchDesktopSurface } from './app/desktop_surface.js';
 import { TIMINGS, GLOBAL_KEYS, PANEL_ID, DEFAULT_POS, TEMP_USER, APP_NAME, VERSION } from './constants.js';
 import { Logger, configureLoggerRuntime } from './logger.js';
 import { Core, configureCoreRuntime } from './core.js';
@@ -189,6 +190,7 @@ const composition = createPrimerComposition({
     onReady(scope) {
         onDOMStructureChange();
         startProgressiveDisclosure(scope);
+        watchDesktopSurface(scope, GeminiAdapter, watcherWiring, PanelUI, PANEL_ID);
     }
 });
 

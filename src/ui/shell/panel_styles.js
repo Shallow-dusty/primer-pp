@@ -7,7 +7,7 @@ export function createPanelShellCss(panelId) {
                 --panel-control-height: 36px;
                 /* Stay under the dialog portal (2147483647) so modals always paint above the panel. */
                 position: fixed; z-index: 2147483000;
-                width: min(200px, calc(100vw - 24px));
+                width: min(200px, calc(100vw - 24px)); box-sizing:border-box;
                 background: var(--bg);
                 backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
                 -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
@@ -18,7 +18,7 @@ export function createPanelShellCss(panelId) {
                 font-size: var(--primer-ui-font-size-sm, 13px);
                 max-height: calc(100vh - 24px);
                 max-height: calc(100dvh - 24px);
-                overflow: hidden; user-select: none;
+                overflow: auto; overscroll-behavior:contain; user-select: none; scrollbar-width:thin;
                 display: flex; flex-direction: column;
                 transition: height 0.35s cubic-bezier(0.19, 1, 0.22, 1),
                             background 0.3s cubic-bezier(0.19, 1, 0.22, 1),
@@ -29,6 +29,8 @@ export function createPanelShellCss(panelId) {
             #${panelId}:hover {
                 box-shadow: var(--shadow-hover, var(--shadow)), var(--border-highlight, inset 0 0 0 transparent);
             }
+            #${panelId} > .gemini-header {flex-shrink:0;position:sticky;top:0;z-index:2;background:var(--bg)}
+            #${panelId} > .gemini-main-view, #${panelId} > .gemini-details-view.expanded {flex-shrink:0}
             .gemini-header {
                 padding: 6px 10px; cursor: grab;
                 background: var(--header-bg, rgba(255, 255, 255, 0.03));

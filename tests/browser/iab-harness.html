@@ -8,7 +8,9 @@
         (() => {
             'use strict';
 
-            const storagePrefix = '__PRIMER_PP_IAB_HARNESS__:';
+            const query = new URLSearchParams(location.search);
+            const desktopQueue = query.get('queueSurface') === 'desktop';
+            const storagePrefix = desktopQueue ? '__PRIMER_PP_QUEUE_FIXTURE__:' : '__PRIMER_PP_IAB_HARNESS__:';
             let virtualConversationId = 'fixture-chat-alpha';
             const listeners = new Map();
             const menuCommands = new Map();
@@ -225,8 +227,13 @@
                 );
             });
 
-            const query = new URLSearchParams(location.search);
             if (query.has('firstRun')) resetStorage({ reload: false });
+            if (desktopQueue) {
+                selectVirtualNewChat();
+                if (globalThis.GM_getValue('gemini_enabled_modules', null) === null) {
+                    globalThis.GM_setValue('gemini_enabled_modules', ['counter', 'message-queue']);
+                }
+            }
             if (!query.has('firstRun')) {
                 if (globalThis.GM_getValue('gemini_tour_seen', null) === null) {
                     globalThis.GM_setValue('gemini_tour_seen', true);
@@ -249,6 +256,7 @@
 
             globalThis.__IAB_HARNESS__ = Object.freeze({
                 fixtureIdentity: 'fixture@example.test',
+                desktopQueue,
                 get virtualConversationUrl() {
                     return virtualConversationId
                         ? `https://gemini.google.com/app/${virtualConversationId}`
@@ -871,7 +879,82 @@ console.log(fixture.localOnly);</code></pre>
                 model.scrollIntoView({ block: 'center' });
                 setStatus('Added a local-only fixture exchange');
             };
-            document.querySelector('[data-test-id="send-button"]').addEventListener('click', sendLocalMessage);
+            const sendButton = document.querySelector('[data-test-id="send-button"]');
+            sendButton.addEventListener('click', sendLocalMessage);
+            if (globalThis.__IAB_HARNESS__.desktopQueue) {
+                // Keep the editor and route constant while the surface changes.
+                // Only user actions in the local page start the production queue.
+                const area = document.querySelector('input-area-v2');
+                const container = document.createElement('input-container');
+                area.before(container);
+                container.appendChild(area);
+                area.style.bottom = '66px';
+                area.removeAttribute('data-test-id');
+                const wrapper = document.createElement('div');
+                wrapper.dataset.testId = 'textarea-wrapper';
+                editor.before(wrapper);
+                wrapper.appendChild(editor);
+                const sendRoot = document.createElement('div');
+                sendRoot.dataset.testId = 'send-button-container';
+                const host = document.createElement('gem-icon-button');
+                host.className = 'send-button submit';
+                sendButton.before(sendRoot);
+                sendRoot.appendChild(host);
+                host.appendChild(sendButton);
+                sendButton.removeAttribute('data-test-id');
+                sendButton.classList.remove('send-button');
+                sendButton.hidden = true;
+                document.querySelector('.fixture-chat-window').replaceChildren();
+                document.querySelector('[data-test-id="conversation-title"]').textContent = 'Desktop queue fixture';
+                document.querySelectorAll('.fixture-chat-link[aria-current]').forEach(a => a.removeAttribute('aria-current'));
+
+                const bar = document.createElement('div');
+                bar.style.cssText = 'position:fixed;bottom:10px;left:300px;z-index:26;display:flex;align-items:center;gap:16px;padding:4px 10px;background:#edf2fa;color:#172033;border-radius:12px;';
+                const modes = document.createElement('gem-segmented-button-row');
+                modes.setAttribute('role', 'group');
+                modes.setAttribute('aria-label', 'Composer surface');
+                const flip = document.createElement('input');
+                flip.type = 'checkbox';
+                const label = document.createElement('label');
+                label.append(flip, ' Switch to Task when staged');
+                const output = document.createElement('output');
+                output.id = 'fixture-local-clicks';
+                const clicks = { Chat: 0, Task: 0 };
+                const showCounts = () => { output.textContent = `Local clicks · Chat ${clicks.Chat} · Task ${clicks.Task}`; };
+                let mode;
+                function selectMode(value) {
+                    mode = value;
+                    for (const button of modes.querySelectorAll('button')) {
+                        button.setAttribute('aria-pressed', String(button.textContent === mode));
+                    }
+                    editor.dataset.placeholder = mode === 'Task' ? 'Describe a task' : 'Ask Gemini';
+                }
+                for (const name of Object.keys(clicks)) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'fixture-tool';
+                    button.textContent = name;
+                    button.addEventListener('click', () => selectMode(name));
+                    const segment = document.createElement('gem-segmented-button');
+                    segment.appendChild(button);
+                    modes.appendChild(segment);
+                }
+                bar.append(modes, label, output);
+                container.appendChild(bar);
+                selectMode('Chat');
+                showCounts();
+                editor.addEventListener('input', () => {
+                    sendButton.hidden = !editor.textContent.trim();
+                    if (flip.checked && !sendButton.hidden) {
+                        flip.checked = false;
+                        selectMode('Task');
+                    }
+                });
+                sendButton.addEventListener('click', () => {
+                    clicks[mode] += 1;
+                    showCounts();
+                }, true);
+            }
             editor.addEventListener('keydown', event => {
                 if (event.key === 'Enter' && !event.shiftKey) {
                     event.preventDefault();

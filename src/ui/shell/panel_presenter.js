@@ -216,7 +216,7 @@ export function createPanelPresenter(options = {}) {
         let disabled = !isMe;
         if (counter.state.viewMode === 'today') {
             value = counter.getTodayMessages();
-            sub = isMe ? t(`今天 ${quotaWindow}`, `Today ${quotaWindow}`) : t(
+            sub = isMe ? t('今天 · 本机统计', 'Today · Local count') : t(
                 `今天（${inspecting.split('@')[0]}）`, `Today (${inspecting.split('@')[0]})`
             );
             button = t('重置今天', 'Reset Today');
@@ -287,12 +287,12 @@ export function createPanelPresenter(options = {}) {
                 : t('查看其他用户（只读）', 'Viewing other user (Read Only)');
             Object.assign(previous, { displayName, isMe: view.isMe, accountType });
         }
-        const model = counter.MODEL_CONFIG[counter.currentModel];
-        if (previous.modelKey !== counter.currentModel && model) {
+        const model = counter.getModelBadge?.() || counter.MODEL_CONFIG[counter.currentModel];
+        if (model && previous.modelKey !== model.label) {
             elements.model.textContent = model.label;
             elements.model.style.background = model.color;
-            elements.model.style.color = counter.currentModel === 'flash' ? '#000' : '#fff';
-            previous.modelKey = counter.currentModel;
+            elements.model.style.color = model === counter.MODEL_CONFIG.flash ? '#000' : '#fff';
+            previous.modelKey = model.label;
         }
         if (previous.value !== view.value) {
             const numeric = typeof view.value === 'number' ? view.value : -1;
@@ -308,6 +308,13 @@ export function createPanelPresenter(options = {}) {
         if (previous.sub !== view.sub) {
             elements.sub.textContent = view.sub;
             elements.sub.title = view.sub;
+            if (view.isMe && counter.state.viewMode === 'today') {
+                const usage = documentRef.createElement('a');
+                usage.href = 'https://gemini.google.com/usage';
+                usage.style.cssText = 'color:inherit;text-decoration:underline;margin-left:6px';
+                usage.textContent = t('用量 ↗','Usage ↗');
+                elements.sub.append(usage);
+            }
             previous.sub = view.sub;
         }
         const used = counter.getTodayMessages();

@@ -51,7 +51,7 @@ describe('GeminiAdapter current DOM fixture', () => {
 
         assert.equal(GeminiAdapter.SELECTORS.MODE_BTN[0], '[data-test-id="bard-mode-menu-button"]');
         assert.deepEqual(GeminiAdapter.SELECTORS.MUTATION_ATTRIBUTE_FILTER, [
-            'aria-label', 'alt', 'class', 'data-test-id'
+            'aria-label', 'alt', 'class', 'data-test-id', 'aria-checked', 'aria-pressed', 'aria-disabled'
         ]);
         assert.equal(Object.isFrozen(GeminiAdapter.SELECTORS.MUTATION_ATTRIBUTE_FILTER), true);
         assert.equal(GeminiAdapter.getSidebar().key, 'sidebar');

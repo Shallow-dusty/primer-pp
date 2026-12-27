@@ -89,6 +89,7 @@ export class LegacyRecipeComposerController {
 
     insertText(text) {
         const { capabilities, adapter, document, window, toast, t } = this.dependencies;
+        if (adapter.getActiveToolMode?.().active) return false;
         const composer = capabilities().composer;
         if (composer && typeof composer.insertDraft === 'function') return composer.insertDraft(text) !== false;
         const editor = adapter.getInputEditor?.();
@@ -269,6 +270,7 @@ export class LegacyRecipeComposerController {
         this._slashAbort = new AbortController();
         editor.addEventListener('keydown', event => {
             if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (adapter.getActiveToolMode?.().active) return;
             const currentText = (editor.value || editor.textContent || '').trim();
             const prompt = findPromptByShortcut(prompts(), currentText);
             if (!prompt) return;

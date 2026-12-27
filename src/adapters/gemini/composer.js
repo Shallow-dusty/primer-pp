@@ -26,6 +26,25 @@ function dispatchInput(element, text) {
 }
 
 export const composerMethods = Object.freeze({
+    desktopControls() {
+        const area = this.getInputEditor()?.closest('input-area-v2');
+        return {area, bounds:area?.getBoundingClientRect(), mode:this.composerSurface(), bar:area?.closest('input-container')};
+    },
+
+    composerSurface() {
+        if (globalThis.location?.pathname === '/agent') return 'Agent';
+        if (globalThis.location?.pathname === '/scheduled') return 'Scheduled';
+        if (!this.isNewChatUrl()) return 'Unverified';
+        const scope = this.getInputEditor()?.closest('input-container');
+        const cells = Array.from(scope?.querySelectorAll('gem-segmented-button-row button[aria-pressed]') || []);
+        const pressed = cells.filter(e => e.getAttribute('aria-pressed') === 'true');
+        const kind = button => (button?.textContent || '').trim().toLowerCase();
+        const chat = button => /^(chat|对话|對話|聊天)$/.test(kind(button));
+        const task = button => /^(task|任务|任務)$/.test(kind(button));
+        if (cells.length !== 2 || pressed.length !== 1 || !cells.some(chat) || !cells.some(task)) return 'Unverified';
+        return chat(pressed[0]) ? 'Chat' : 'Task';
+    },
+
     getInputArea() {
         return firstMatch(document, SELECTORS.INPUT_AREA);
     },
@@ -41,7 +60,9 @@ export const composerMethods = Object.freeze({
     },
 
     getActiveToolMode() {
-        const area = this.getInputArea();
+        const label = this.composerSurface();
+        if (this.getInputEditor() && label !== 'Chat') return {active:true, label};
+        const area = document.querySelector('input-area-v2') || this.getInputArea();
         if (!area) return { active: false, label: '' };
         for (const element of area.querySelectorAll(SELECTORS.TOOL_MODE_CANDIDATE)) {
             const state = readToolModeState(element);
@@ -60,7 +81,9 @@ export const composerMethods = Object.freeze({
     },
 
     getSendButton() {
-        return firstMatch(document, SELECTORS.SEND_BUTTON);
+        const root = document.querySelector('input-area-v2') || document;
+        const button = root.querySelector('[data-test-id="send-button-container"] gem-icon-button.send-button button') || firstMatch(root, SELECTORS.SEND_BUTTON);
+        return this.isSendButtonElement(button) ? button : null;
     },
 
     isInsideInputEditor(target) {
@@ -68,7 +91,7 @@ export const composerMethods = Object.freeze({
     },
 
     isSendButtonElement(button) {
-        if (!button || button.disabled) return false;
+        if (!button || button.disabled || button.getAttribute?.('aria-disabled') === 'true' || button.isConnected === false) return false;
         if (button.classList?.contains('send-button')) return true;
         const label = (button.getAttribute?.('aria-label') || '').trim();
         if (label === 'Send message' || label === 'Send' || /^send\s+(message|prompt)$/i.test(label)) return true;

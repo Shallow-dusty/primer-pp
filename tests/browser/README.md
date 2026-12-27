@@ -1,4 +1,41 @@
-# In-app Browser UI harness
+# Browser compatibility checks
+
+## Desktop replay · 2026-12-28
+
+Run `node tests/browser/desktop-replay.mjs` from the project root for a
+network-free replay of desktop Chat, Task, Agent, Scheduled, Skills, Library,
+guest and conversation structures. It uses the source adapter and queue with a
+synthetic DOM. Only a local counter receives simulated clicks. Add `--json` for
+machine-readable output or `--check` for a nonzero exit on unmet targets.
+See the [evidence ledger](../../docs/research/2026-12-28-gemini/evidence.md).
+
+### Built userscript queue reproduction
+
+After starting the server below, open
+[the desktop queue fixture](http://127.0.0.1:4173/app/fixture?queueSurface=desktop).
+Use the selected port if different. This variant shares the local GM shim
+but isolates its data under `__PRIMER_PP_QUEUE_FIXTURE__:`. It opens the
+virtual new-chat route with Counter and Message Queue enabled. Its only
+December-specific controls are the composer wrappers, send button and
+segmented Chat/Task state. Do not use this page for current model coverage.
+
+1. Start in Chat. Type a short sample and click **Add to message queue**.
+   Choose **Show details → Message Queue → Start / resume**. The local counter
+   should show one Chat click. Choose **Pause** before adding another sample.
+2. Queue a second sample in Chat, select **Task**, then start the queue.
+   The target behavior is no draft write and zero Task clicks.
+3. Pause, return to Chat, and queue a third sample. Only after adding it,
+   check **Switch to Task when staged** and start the queue. The next nonempty
+   input event switches the mode while preserving the URL and editor node.
+   The target behavior is to pause without clicking or retrying.
+4. On the pre-fix build the three samples yield Chat 1 and Task 2. A fixed
+   build must leave Task at zero. Reset fixture storage between independent
+   cases if a pending item remains. This resets only the active fixture prefix.
+
+The controls can only append a simulated exchange to the loopback page.
+The regular fixture remains available without the query parameter.
+
+## In-app Browser UI harness
 
 This directory provides a deterministic local page for exercising the built
 `primer-pp.user.js` through Codex's in-app Browser. It exists because the

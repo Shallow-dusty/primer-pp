@@ -116,6 +116,7 @@ export function createLegacyQueueDelivery({ adapter, environment }) {
             };
         },
         stage(text) {
+            if (adapter.getActiveToolMode()?.active) return {ok:false, reason:'Queue paused outside Chat'};
             const editor = adapter.getInputEditor();
             if (!editor) return { ok: false, reason: 'Input editor unavailable' };
             insertLegacyEditorText(environment, editor, text);
@@ -130,6 +131,7 @@ export function createLegacyQueueDelivery({ adapter, environment }) {
             };
         },
         verifyStage(baseline) {
+            if (adapter.getActiveToolMode()?.active) return {ok:false, reason:'Composer mode changed'};
             if (!baseline || typeof baseline !== 'object' || !baseline.editor) {
                 return { ok: false, reason: 'Queue send cancelled: composer baseline unavailable' };
             }
@@ -145,7 +147,10 @@ export function createLegacyQueueDelivery({ adapter, environment }) {
         prepareCommit() {
             const button = adapter.getSendButton();
             if (!adapter.isSendButtonElement(button)) return null;
-            return () => button.click();
+            return () => {
+                if (adapter.getActiveToolMode()?.active || adapter.getSendButton() !== button || !adapter.isSendButtonElement(button)) return false;
+                button.click();
+            };
         },
         getEditor() {
             return adapter.getInputEditor();

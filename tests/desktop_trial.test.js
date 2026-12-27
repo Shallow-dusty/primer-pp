@@ -1,0 +1,195 @@
+// Regression tests for the isolated desktop trial. No network or account storage.
+const { before, afterEach, describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const { createFakeDom } = require('./helpers/fake_dom.js');
+const { appendFixtureNode } = require('./helpers/gemini_fixture.js');
+require('./helpers/browser_locale.js');
+
+let desktop, adapter, watch, counter, stableId, delivery, facade, recipe;
+before(async () => {
+    ({ desktop } = await import('./fixtures/gemini-current/desktop-2026-12.mjs'));
+    ({ GeminiAdapter: adapter } = await import('../src/adapters/gemini.js'));
+    ({ watchDesktopSurface: watch } = await import('../src/app/desktop_surface.js'));
+    ({ legacyCounterMetrics: counter } = await import('../src/features/insights/legacy_counter_metrics.js'));
+    ({ stableMessageId: stableId } = await import('../src/adapters/gemini/transcript.js'));
+    ({ createLegacyQueueDelivery: delivery } = await import('../src/features/message_queue/legacy_adapters.js'));
+    ({ LegacyMessageQueueFacade: facade } = await import('../src/features/message_queue/legacy_facade.js'));
+    ({ LegacyRecipeComposerController: recipe } = await import('../src/features/recipes/legacy_composer_controller.js'));
+});
+const saved = new Map();
+function assign(values) {
+    for (const [key, value] of Object.entries(values)) {
+        if (!saved.has(key)) saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+        Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+    }
+}
+afterEach(() => {
+    for (const [key, descriptor] of saved) {
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else delete globalThis[key];
+    }
+    saved.clear();
+});
+function mount(options) {
+    const page = desktop(options);
+    assign(page);
+    return page.document.nodes;
+}
+
+describe('Gemini desktop integration', () => {
+    it('reads the checked radio, localized Auto, strength and disabled choices independently', () => {
+        const metrics = { ...counter, MODEL_CONFIG: {}, _deps: {adapter} };
+        const nodes = mount({overlay:'models'});
+        assert.equal(metrics.getModelBadge().label, 'Helium · High');
+        assert.equal(adapter.getModelMenuOptions().find(o => o.active).key, 'helium');
+        assert.deepEqual(adapter.getModelMenuOptions().map(o => o.key), ['auto','helium','neon']);
+        nodes.get('level').textContent = 'preview';
+        assert.equal(metrics.getModelBadge().label, 'Helium');
+        nodes.get('model').textContent = 'unavailable';
+        nodes.get('choice-1')._attributes.set('aria-checked','false');
+        assert.equal(metrics.getModelBadge().label, '—');
+        mount({guest:true,zh:true,overlay:'models',draft:true});
+        assert.equal(metrics.getModelBadge().label, 'Auto');
+        assert.equal(adapter.findModelMenuItem('carbon'), null);
+        assert.equal(adapter.getSendButton().key, 'send');
+        mount({page:'task'});
+        assert.equal(adapter.readThinkingLevel(), '');
+        assert.equal(metrics.getModelBadge().label, 'Helium');
+        mount({page:'skills'});
+        const native = adapter.getCapabilityProbeReport().nativeCapabilities;
+        assert.equal(native.find(x=>x.id==='skills').quality, 'available');
+    });
+
+    it('uses the input container and requires unambiguous Chat selection', () => {
+        for (const [page, expected] of [['agent','Agent'],['scheduled','Scheduled'],['task','Task']]) {
+            mount({page});
+            assert.equal(adapter.getActiveToolMode().label, expected);
+        }
+        const nodes = mount({guest:true, zh:true});
+        const rect = { width:660, height:64 };
+        nodes.get('area').getBoundingClientRect = () => rect;
+        const controls = adapter.desktopControls();
+        assert.equal(controls.bar, nodes.get('container'));
+        assert.equal(controls.bounds, rect);
+        assert.equal(controls.mode, 'Chat');
+        assert.equal(adapter.getActiveToolMode().active, false);
+        nodes.get('chat-mode')._attributes.set('aria-pressed','false');
+        assert.equal(adapter.composerSurface(), 'Unverified');
+        nodes.get('task-mode')._attributes.set('aria-pressed','true');
+        nodes.get('chat-mode').textContent = '';
+        assert.equal(adapter.composerSurface(), 'Unverified');
+        nodes.get('chat-mode').textContent = 'Chat';
+        nodes.get('task-mode').textContent = 'Experimental';
+        assert.equal(adapter.composerSurface(), 'Unverified');
+        mount({page:'library'});
+        assert.equal(adapter.desktopControls().bounds, undefined);
+    });
+
+    it('does not clear drafts, expand recipes or click after Task is selected', () => {
+        const nodes = mount({draft:true});
+        const queue = delivery({ adapter, environment: {} });
+        const send = nodes.get('send');
+        let clicks = 0;
+        send.click = () => { clicks++; };
+        const captured = queue.prepareCommit();
+        const editor = nodes.get('editor');
+        nodes.get('chat-mode')._attributes.set('aria-pressed','false');
+        nodes.get('task-mode')._attributes.set('aria-pressed','true');
+        assert.equal(queue.verifyStage({editor,text:'x'}).ok, false);
+        assert.equal(captured(), false);
+        assert.equal(clicks, 0);
+        assert.equal(facade.prototype.queueCurrentInput.call({adapter}), false);
+        let handler;
+        editor.addEventListener = (_type, fn) => { handler = fn; };
+        const recipes = new recipe({adapter});
+        assert.equal(recipes.insertText('sample'), false);
+        recipes.bindSlashExpansion();
+        handler({key:'Tab'});
+        assert.equal(editor.textContent,'x');
+        nodes.get('task-mode')._attributes.set('aria-pressed','false');
+        nodes.get('chat-mode')._attributes.set('aria-pressed','true');
+        send._attributes.set('aria-disabled','true');
+        assert.equal(captured(), false);
+    });
+
+    it('derives distinct turn locators and refuses ambiguous, generated or incomplete pairs', () => {
+        const nodes = mount({page:'detail'});
+        const question = nodes.get('question');
+        const answer = nodes.get('answer');
+        assert.notEqual(stableId(question), stableId(answer));
+        const address = adapter.getMessageLocatorForNode(answer);
+        assert.ok(address.messageId);
+        assert.equal(adapter.hasMessageLocator({...address,ordinal:500}, {requireStable:true}), true);
+        assert.equal(stableId({parentElement:nodes.get('pair'),ownerDocument:document}),null);
+        appendFixtureNode(document,{key:'twin',tag:'div',classes:['conversation-container'],attrs:{id:'sample-turn'}},'history');
+        assert.equal(stableId(answer),null);
+        for (const id of ['tmp','ng-123456','turn-123']) {
+            nodes.get('pair').id = id;
+            assert.equal(stableId(question),null);
+        }
+        const fresh = mount({page:'detail'});
+        appendFixtureNode(document,{key:'second',tag:'model-response'},'pair');
+        assert.equal(stableId(fresh.get('question')),null);
+        appendFixtureNode(document,{key:'alternate',tag:'user-query'},'pair');
+        assert.equal(stableId(fresh.get('answer')),null);
+    });
+
+    it('reacts to a new mode, keeps details reachable, respects drag and tears down observers', () => {
+        const {document,window} = createFakeDom();
+        let redraw,disposed,observerCount=0,task=false,bar={},box={width:660,height:64,right:1150,top:280,bottom:344};
+        class Observer { observe(){observerCount++;} disconnect(){} }
+        assign({
+            document,window,innerWidth:1352,innerHeight:624,MutationObserver:Observer,ResizeObserver:Observer,
+            requestAnimationFrame(fn){redraw=fn;return 1;},cancelAnimationFrame(){redraw=null;}
+        });
+        const make = (tag,id,parent) => {
+            const el=document.createElement(tag);
+            el.id=id; parent.appendChild(el);return el;
+        };
+        const panel=make('section','panel',document.body);
+        panel.offsetWidth=200;
+        panel.style.left='auto';
+        const head=make('header','title',panel);
+        head.offsetHeight=53;
+        make('button','g-details-toggle',head);
+        const details=make('section','g-details-pane',panel);
+        details.setAttribute('aria-hidden','false');
+        details.offsetTop=231;
+        const button=make('button','gc-queue-native',document.body);
+        const surface={
+            desktopControls:()=>({bounds:box,mode:task?'Task':'Chat',bar}),
+            detectModelKey:()=> 'helium',readThinkingLevel:()=> 'High'
+        };
+        const tick=()=>{window.dispatchEvent({type:'resize'});window.dispatchEvent({type:'resize'});redraw();};
+        watch({defer(fn){disposed=fn;}},surface,{syncModel(){}},{update(){}},'panel');
+        assert.equal(panel.style.right,'1px');
+        assert.equal(panel.style.maxHeight,'548px');
+        assert.equal(panel.scrollTop,0);
+        globalThis.innerWidth=1280;task=true;tick();
+        assert.equal(panel.style.maxHeight,'250px');
+        assert.ok(panel.scrollTop>0);
+        assert.equal(button.disabled,true);
+        task=false;globalThis.innerWidth=390;box={width:358,height:80,right:374,top:752,bottom:832};tick();
+        assert.equal(panel.style.right,'12px');assert.equal(button.disabled,false);
+        // A pending resize can briefly leave a measured 200px box on a smaller viewport.
+        globalThis.innerWidth=212;tick();
+        assert.equal(panel.style.right,'12px');
+        assert.equal(panel.style.top,'64px');
+        globalThis.innerWidth=1920;tick();
+        assert.equal(panel.style.right,'220px');
+        globalThis.innerWidth=1024;
+        box={width:900,right:955,height:80,top:80,bottom:160};tick();
+        assert.equal(panel.style.top,'172px');
+        box.bottom=500;tick();
+        box.width=0;tick();
+        box.width=900;box.height=0;tick();
+        box=null;bar=null;tick();
+        panel.style.left='33px';tick();
+        assert.equal(panel.style.left,'33px');
+        panel.remove();tick();
+        assert.ok(observerCount>0);
+        disposed();
+        assert.equal(redraw,null);
+        assert.equal(window.listenerCount('resize'),0);
+    });
+});

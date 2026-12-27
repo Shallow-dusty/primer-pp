@@ -35,6 +35,7 @@ export const SELECTORS = Object.freeze({
     INPUT_TRAILING_ACTIONS: '.trailing-actions-wrapper',
     TOOL_MODE_CANDIDATE: 'button, [role="button"], [aria-pressed="true"], [data-active="true"]',
     SEND_BUTTON: Object.freeze([
+        'input-area-v2 [data-test-id="send-button-container"] gem-icon-button.send-button button',
         'button[data-test-id="send-button"]',
         'button[aria-label="Send message"]',
         'button.send-button',
@@ -97,14 +98,14 @@ export const SELECTORS = Object.freeze({
     TRANSCRIPT_UNSUPPORTED_RICH: 'table, img, picture, video',
 
     NATIVE_CAPABILITIES: Object.freeze({
-        'new-chat': Object.freeze({ current: Object.freeze(['[data-test-id="new-chat-button"]']), fallback: Object.freeze(['a[href="/app"]', 'button[aria-label*="new chat" i]']) }),
-        'temporary-chat': Object.freeze({ current: Object.freeze(['[data-test-id="temp-chat-button"]']), fallback: Object.freeze(['button[aria-label*="temporary chat" i]']) }),
-        images: Object.freeze({ current: Object.freeze(['[data-test-id="images-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/images"]']) }),
+        'new-chat': Object.freeze({ current: Object.freeze(['bard-sidenav a[href="/app"]', '[data-test-id="new-chat-button"]']), fallback: Object.freeze(['a[href="/app"]', 'button[aria-label*="new chat" i]']) }),
+        'temporary-chat': Object.freeze({ current: Object.freeze(['[data-test-id="temp-chat-button-container"] button', '[data-test-id="temp-chat-button"]']), fallback: Object.freeze(['button[aria-label*="temporary chat" i]']) }),
+        images: Object.freeze({ current: Object.freeze(['[data-test-id="images-side-nav-entry-button"]', '[data-test-id="images-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/images"]']) }),
         videos: Object.freeze({ current: Object.freeze(['[data-test-id="videos-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/videos"]']) }),
-        library: Object.freeze({ current: Object.freeze(['[data-test-id="my-stuff-side-nav-entry"]', '[data-test-id="library-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/library"]']) }),
+        library: Object.freeze({ current: Object.freeze(['[data-test-id="library-side-nav-entry-button"]', '[data-test-id="my-stuff-side-nav-entry"]', '[data-test-id="library-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/library"]']) }),
         notebooks: Object.freeze({ current: Object.freeze(['[data-test-id="notebooks-section"]', '[data-test-id="new-notebook-button"]']), fallback: Object.freeze(['a[href*="/notebooks"]']) }),
-        search: Object.freeze({ current: Object.freeze(['[data-test-id="search-chats-button"]']), fallback: Object.freeze(['button[aria-label*="search" i]']) }),
-        usage: Object.freeze({ current: Object.freeze(['[data-test-id="usage-button"]', '[data-test-id="usage-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/usage"]']) }),
+        search: Object.freeze({ current: Object.freeze(['bard-sidenav button[aria-label="Search chats"]', '[data-test-id="search-chats-button"]']), fallback: Object.freeze(['button[aria-label*="search" i]']) }),
+        usage: Object.freeze({ current: Object.freeze(['[data-test-id="desktop-usage-metrics-button"]', '[data-test-id="usage-button"]', '[data-test-id="usage-side-nav-entry"]']), fallback: Object.freeze(['bard-sidenav a[href*="/usage"], nav a[href*="/usage"]']) }),
         spark: Object.freeze({ current: Object.freeze(['[data-test-id="spark-button"]', '[data-test-id="spark-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/spark"]']) }),
         skills: Object.freeze({ current: Object.freeze(['[data-test-id="skills-button"]', '[data-test-id="skills-side-nav-entry"]']), fallback: Object.freeze(['a[href*="/skills"]']) })
     }),
@@ -113,7 +114,7 @@ export const SELECTORS = Object.freeze({
     UI_TWEAK_SIDEBAR_WIDTH_TARGET: 'bard-sidenav, nav[aria-label="Side Navigation"]',
     UI_TWEAK_GEMS_ENTRY: 'a[href*="/gems/"]',
 
-    MUTATION_ATTRIBUTE_FILTER: Object.freeze(['aria-label', 'alt', 'class', 'data-test-id']),
+    MUTATION_ATTRIBUTE_FILTER: Object.freeze(['aria-label', 'alt', 'class', 'data-test-id', 'aria-checked', 'aria-pressed', 'aria-disabled']),
     SIDEBAR_MUTATION_ROOT: 'nav[aria-label="Side Navigation"], bard-sidenav, bard-sidenav-container, .sidenav-with-history-container, nav[role="navigation"]',
     INPUT_MUTATION_ROOT: '[data-test-id="textarea-wrapper"], [data-test-id="textarea-inner"], input-area-v2, .input-area-container, input-container',
     HEADER_MUTATION_ROOT: 'gem-icon-button, [data-test-id="conversation-actions-menu-button"], [data-test-id="conversation-title"], .conversation-title-container',

@@ -118,10 +118,20 @@ export function renderedMessageNodes(documentRef = globalThis.document) {
 }
 
 export function stableMessageId(element) {
-    return element.getAttribute?.('data-message-id')
-        || element.getAttribute?.('data-response-id')
-        || element.id
-        || null;
+    const direct = element.getAttribute?.('data-message-id')
+        || element.getAttribute?.('data-response-id') || element.id;
+    if (direct) return direct;
+    // The December web UI places one pair of messages in a single named turn.
+    const turn = element.parentElement;
+    if (!turn?.matches?.('.conversation-container[id]')) return null;
+    const id = turn.id;
+    if (!/^[a-z0-9_-]{6,96}$/i.test(id) || /^(?:ng-|cdk-|mat-|m_|\D*\d{1,6}$)/i.test(id)) return null;
+    if (element.ownerDocument.querySelectorAll('.conversation-container[id="' + id + '"]').length !== 1) return null;
+    const user = turn.querySelectorAll('user-query');
+    const model = turn.querySelectorAll('model-response');
+    if (user.length !== 1 || model.length !== 1) return null;
+    if (user[0] === element) return 'turn:' + id + ':user';
+    return model[0] === element ? 'turn:' + id + ':model' : null;
 }
 
 export function captureVisibleTranscript(documentRef = globalThis.document, baseHref = globalThis.location?.href || '') {

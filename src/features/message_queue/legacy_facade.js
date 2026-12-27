@@ -286,6 +286,7 @@ export class LegacyMessageQueueFacade {
     }
 
     queueCurrentInput() {
+        if (this.adapter.getActiveToolMode()?.active) return false;
         const editor = this._delivery.getEditor();
         const text = this._delivery.getEditorText();
         if (!text) {

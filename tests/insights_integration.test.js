@@ -921,7 +921,7 @@ describe('Counter Insights adapter', () => {
         CounterModule.state.dailyCounts['2026-08-01'].byModel.experimental = 2;
         assert.equal(CounterModule.getWeightedQuota(), 2);
         harness.adapter.detectModelKey = () => null;
-        assert.equal(CounterModule.detectModel(), 'flash');
+        assert.equal(CounterModule.detectModel(), 'unknown');
         CounterModule.currentModel = null;
         assert.equal(CounterModule.currentModel, 'flash');
         assert.equal(CounterModule.attemptIncrement(), false);

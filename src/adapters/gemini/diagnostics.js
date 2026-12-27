@@ -51,6 +51,7 @@ export const diagnosticsMethods = Object.freeze({
                 },
                 input: {
                     areaPresent: Boolean(this.getInputArea()),
+                    composerSurface: this.composerSurface(),
                     editorPresent: Boolean(this.getInputEditor()),
                     sendButtonPresent: Boolean(this.getSendButton()),
                     activeToolMode: this.getActiveToolMode(),

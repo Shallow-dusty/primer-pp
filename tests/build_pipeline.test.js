@@ -1325,3 +1325,21 @@ describe('commit transport and rollback', () => {
         );
     });
 });
+
+describe('desktop CSS compaction', () => {
+    const { compactStyles } = require('../scripts/build_core');
+    it('leaves incomplete, dynamic, escaped and ambiguous style strings alone', () => {
+        const token = '--panel-control-height: 36px;';
+        const quote = String.fromCharCode(96);
+        const literal = css => quote + token + css + quote;
+        for (const source of [token,quote+token, literal(''), literal(token), literal('${other.value}'),literal('\\')]) {
+            assert.equal(compactStyles(source),source);
+        }
+    });
+    it('rejects a compactor whose output changes normalized CSS', () => {
+        const css = '#panel { --panel-control-height: 36px; '+ ' '.repeat(3000) + '}';
+        const input = String.fromCharCode(96) + css + String.fromCharCode(96);
+        const unsafe = (text, options) => ({code:options.minifyWhitespace?'#panel{}':text});
+        assert.throws(() => compactStyles(input,unsafe), /CSS normalization mismatch/);
+    });
+});

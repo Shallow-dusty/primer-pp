@@ -68,7 +68,14 @@ export const legacyCounterMetrics = Object.freeze({
     },
 
     detectModel() {
-        return this._deps.adapter.detectModelKey() || this.currentModel;
+        return this._deps.adapter.detectModelKey() || 'unknown';
+    },
+
+    getModelBadge() {
+        const key = this.detectModel();
+        const current = {auto:'Auto', helium:'Helium', neon:'Neon', carbon:'Carbon'}[key];
+        const level = current && key !== 'auto' && this._deps.adapter.readThinkingLevel();
+        return this.MODEL_CONFIG[key] || { label: current ? current + (level ? ' · ' + level : '') : '—', color:'#31598c' };
     },
 
     detectAccountType() {

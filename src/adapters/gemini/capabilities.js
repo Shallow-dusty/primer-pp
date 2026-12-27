@@ -173,7 +173,8 @@ export const capabilityMethods = Object.freeze({
         }));
 
         const nativeCapabilities = Object.entries(SELECTORS.NATIVE_CAPABILITIES).map(([id, selectors]) => {
-            const current = firstMatchWithSelector(document, selectors.current);
+            const current = firstMatchWithSelector(document, id === 'skills' && globalThis.location?.pathname === '/customize/skills'
+                ? ['button[role="tab"][aria-selected="true"]', ...selectors.current] : selectors.current);
             const fallback = firstMatchWithSelector(document, selectors.fallback);
             const quality = current.element ? 'available' : (fallback.element ? 'degraded' : 'unavailable');
             return record({
