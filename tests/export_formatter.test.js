@@ -10,6 +10,24 @@ describe('export_formatter', () => {
         '2026-02-10': { messages: 5, chats: 1, byModel: { flash: 3, thinking: 1, pro: 1 } }
     };
 
+    it('retains the old columns and accounts for each observed desktop model', () => {
+        const data = {
+            '2026-12-27': { messages: 5, chats: 1, byModel: { auto: 1, helium: 2, neon: 1, pro: 1 } },
+            '2026-12-28': { messages: 4, chats: 2, byModel: { helium: 1, carbon: 1, unknown: 1, '=external': 1 } }
+        };
+        assert.deepEqual(exportCSV(data).trim().split('\n'), [
+            'Date,Messages,Chats,Flash,Thinking,Pro,Auto,Helium,Neon,Carbon,Other,Weighted',
+            '2026-12-27,5,1,0,0,1,1,2,1,0,0,5',
+            '2026-12-28,4,2,0,0,0,0,1,0,1,2,4',
+            'TOTAL,9,3,0,0,1,1,3,1,1,2,9'
+        ]);
+        const table = exportMarkdown(data);
+        assert.ok(table.includes('| Date | Messages | Flash | Thinking | Pro | Auto | Helium | Neon | Carbon | Other | Weighted |'));
+        assert.ok(table.includes('| 2026-12-28 | 4 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 2 | 4 |'));
+        assert.doesNotMatch(table, /=external/);
+        assert.ok(exportCSV({ today: { byModel: { helium: 1 } } }).startsWith('Date,Messages,Chats,Flash,Thinking,Pro,Helium,Weighted\n'));
+    });
+
     describe('exportCSV', () => {
         it('generates valid CSV with header', () => {
             const csv = exportCSV(sampleData);
