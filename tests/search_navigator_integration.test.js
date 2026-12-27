@@ -445,6 +445,14 @@ describe('SearchNavigatorViewController mounted search UI', () => {
         fixture.controller.openSearch();
         const state = fixture.controller.dialogState;
         const controls = state.filterForm.controls;
+        const filters = controls.get('role').control.parentElement.parentElement;
+        assert.equal(filters.tagName, 'DETAILS');
+        assert.equal(Boolean(filters.open), false);
+        assert.equal(state.filterForm.filterStatus.hidden, true);
+        assert.equal(state.empty.hidden, true);
+        assert.equal(controls.get('role').clear.element.getAttribute('aria-label'), 'Clear Role');
+        assert.notEqual(controls.get('query').control.parentElement.parentElement, filters);
+        filters.open = true;
         const set = (key, value, type = 'input') => {
             controls.get(key).control.value = value;
             controls.get(key).control.dispatchEvent(new FakeEvent(type));
@@ -458,6 +466,8 @@ describe('SearchNavigatorViewController mounted search UI', () => {
         set('models', ' pro, PRO ');
         set('sources', 'Local Archive');
         state.form.dispatchEvent(new FakeEvent('submit'));
+        assert.equal(filters.open, false);
+        assert.equal(state.filterForm.filterStatus.hidden, false);
         assert.equal(state.resultButtons.length, 1);
         assert.match(state.filterForm.filterStatus.textContent, /7 active filters/);
         assert.match(state.results.children[0].textContent, /assistant.*Pro.*Local Archive/);

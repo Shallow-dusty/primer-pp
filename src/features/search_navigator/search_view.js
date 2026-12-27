@@ -93,8 +93,8 @@ export function renderIndexAvailability(view, state = view.dialogState) {
     const message = indexAvailabilityMessage(view);
     state.status.textContent = message;
     state.status.setAttribute('data-index-state', view.indexStatus.state);
-    state.empty.textContent = message;
-    state.empty.hidden = false;
+    state.empty.textContent = '';
+    state.empty.hidden = true;
     state.results.hidden = true;
     setResultNavigationState(state);
     return true;

@@ -305,15 +305,7 @@ export function createPanelShellCss(panelId) {
             .debug-level.debug { color: #81c995; }
 
             /* Module Toggle */
-            .module-toggle-row {
-                display: flex; justify-content: space-between; align-items: center;
-                padding: 10px 0; border-bottom: 1px solid var(--divider, rgba(255,255,255,0.05));
-            }
-            .module-info { display: flex; align-items: center; gap: 8px; }
             .module-icon { font-size: 16px; display: inline-flex; align-items: center; }
-            .module-text { display: flex; flex-direction: column; }
-            .module-name { font-size: 12px; color: var(--text-main, #fff); }
-            .module-desc { font-size: 10px; color: var(--text-sub, #9aa0a6); opacity: 0.7; }
             .settings-modal input[role="switch"] {
                 appearance: none; margin: 0; position: relative; flex: none; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0;
                 background: transparent; border-radius: 12px;
@@ -438,6 +430,26 @@ export function createPanelShellCss(panelId) {
             .details-tab[aria-selected="true"] {
                 background: var(--accent); color: #000; font-weight: 600;
             }
+
+            .primer-search-navigator { font-size: 12px; line-height: 1.45; }
+            .primer-search-navigator :is(fieldset,ul,legend) { border: 0; padding: 0; margin: 0; list-style: none; }
+            .primer-search-navigator legend { font-weight: 600; margin-bottom: 8px; }
+            .primer-search-navigator summary { cursor: pointer; color: var(--accent); padding: 9px 0; }
+            .primer-search-filter { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; margin-bottom: 4px; }
+            .primer-search-filter label { grid-column: 1 / -1; color: var(--text-sub); }
+            .primer-search-navigator :is(button,input,select) {
+                background: var(--btn-bg); border: 1px solid var(--border); color: inherit;
+                font: inherit; border-radius: 8px; padding: 4px 6px;
+            }
+            .primer-search-navigator button { cursor: pointer; }
+            .primer-search-navigator button:disabled { opacity: .55; cursor: default; }
+            .primer-search-filter button { grid-column: 2; font-size: 16px; margin-left: 4px; }
+            .primer-search-filter button:disabled { display: none; }
+            .primer-search-navigator form > div { display: grid; gap: 5px; }
+            .primer-search-navigator button[type=submit] { color: var(--accent); font-weight: 600; }
+            .primer-search-navigator :is(output,small) { font-size: 11px; color: var(--text-sub); }
+            .primer-search-navigator li { border-top: 1px solid var(--border); padding: 6px 0; }
+            .primer-search-navigator li button { display: block; width: 100%; margin-top: 4px; }
 
             /* Module Toggle Compact */
             .module-toggle-compact {

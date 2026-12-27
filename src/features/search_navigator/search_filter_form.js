@@ -51,6 +51,9 @@ function createField(view, state, spec, onChange) {
         onPress: () => clearField(state, spec.key, true, onChange)
     });
     clear.element.setAttribute('aria-controls', control.id);
+    clear.element.title = textMessage(view.messages, 'clearField', label.textContent);
+    clear.element.setAttribute('aria-label', clear.element.title);
+    clear.element.textContent = '×';
     const listener = () => updateFilterState(view, state);
     control.addEventListener(spec.select ? 'change' : 'input', listener);
     wrapper.append(label, control, clear.element);
@@ -99,6 +102,7 @@ export function countActiveSearchFilters(state) {
 
 function updateFilterState(view, state) {
     const count = countActiveSearchFilters(state);
+    state.filterStatus.hidden = count === 0;
     state.filterStatus.textContent = textMessage(view.messages, 'activeFilters', count);
     for (const record of state.controls.values()) {
         record.clear.setDisabled(record.control.value === record.defaultValue);
@@ -144,7 +148,12 @@ export function createSearchForm(view, { onSubmit, onChange }) {
         { key: 'models', label: 'modelLabel' },
         { key: 'sources', label: 'sourceLabel' }
     ];
-    for (const spec of specs) fields.append(createField(view, state, spec, onChange));
+    const filters = view.document.createElement('details');
+    const summary = view.document.createElement('summary');
+    summary.textContent = textMessage(view.messages, 'filters');
+    filters.append(summary);
+    fields.append(createField(view, state, specs[0], onChange), filters);
+    for (const spec of specs.slice(1)) filters.append(createField(view, state, spec, onChange));
     const actions = view.document.createElement('div');
     const search = view.ui.Button({
         document: view.document,
@@ -161,7 +170,11 @@ export function createSearchForm(view, { onSubmit, onChange }) {
     state.filterStatus.setAttribute('aria-live', 'polite');
     actions.append(search.element, state.clearAll.element, state.filterStatus);
     form.append(fields, actions);
-    const submitListener = event => { event.preventDefault(); onSubmit(readSearchForm(state)); };
+    const submitListener = event => {
+        event.preventDefault();
+        filters.open = false;
+        onSubmit(readSearchForm(state));
+    };
     const keyListener = event => {
         if (event.key !== 'Escape') return;
         const record = [...state.controls.values()].find(item => item.control === event.target);
