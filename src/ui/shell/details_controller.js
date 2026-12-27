@@ -54,6 +54,7 @@ export function createDetailsController(options = {}) {
                 activeId = id;
                 onActiveChange(id);
                 renderActive();
+                pane.scrollTop = 0;
             }
         });
         widget.element.className += ' details-tabs-shell';
@@ -69,6 +70,7 @@ export function createDetailsController(options = {}) {
             record.tab.className += ' details-tab';
             record.tab.dataset.tabId = record.id;
             record.tab.title = tab.label;
+            record.tab.setAttribute('aria-label', tab.label);
             record.panel.className += ' details-tab-panel';
             if (tab.iconName) {
                 record.tab.textContent = '';

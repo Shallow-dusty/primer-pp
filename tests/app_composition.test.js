@@ -714,7 +714,12 @@ describe('composition root', () => {
         assert.equal(deps.events.filter(event => event === 'panel-update').length, panelUpdates);
         await deps.options.onVisible();
         await deps.options.onReady();
-        assert.deepEqual(events.slice(-2), ['health:refresh', 'health:refresh']);
+        composition.registryCallbacks.onModulesChanged();
+        assert.deepEqual(events.slice(-3), ['health:refresh', 'health:refresh', 'health:refresh']);
+        healthService.refresh = async () => { throw new Error('changed page'); };
+        composition.registryCallbacks.onModulesChanged();
+        await Promise.resolve();
+        assert.ok(deps.events.includes('error:Capability refresh failed:'));
         for (const cleanup of cleanups.reverse()) await cleanup();
         assert.deepEqual(events.slice(-2), ['health:unsubscribe', 'health:stop']);
         await deps.options.afterStop();

@@ -27,7 +27,8 @@ export function normalizeCapabilityPresentation(feature) {
     let state = 'unknown';
     if (rawStatus === 'available' || rawStatus === 'native-owned') state = 'available';
     else if (rawStatus === 'degraded') state = 'degraded';
-    else if (rawStatus === 'failed' || rawStatus === 'disabled') state = 'unavailable';
+    else if (rawStatus === 'failed') state = 'unavailable';
+    else if (rawStatus === 'disabled') state = 'disabled';
     const owner = rawStatus === 'native-owned' || (
         feature?.nativeCapability?.owned === true
         && feature?.nativeCapability?.policy === 'prefer-native'
@@ -45,7 +46,8 @@ function validateCapabilityHealthPort(port) {
 function capabilityText(ui, presentation) {
     const status = {
         available: ui.t('可用', 'Available'),
-        degraded: ui.t('降级', 'Degraded'),
+        degraded: ui.t('部分可用', 'Limited'),
+        disabled: ui.t('已关闭', 'Off'),
         unavailable: ui.t('不可用', 'Unavailable'),
         unknown: ui.t('未知', 'Unknown')
     }[presentation.state];
@@ -238,11 +240,7 @@ export function openSettingsController(options = {}) {
             capabilityOwner.className = 'module-capability-owner';
             capability.append(capabilityStatus, capabilityOwner);
             identity.appendChild(capability);
-            capabilityNodes.set(module.id, {
-                container: capability,
-                status: capabilityStatus,
-                owner: capabilityOwner
-            });
+            capabilityNodes.set(module.id, { container: capability, status: capabilityStatus, owner: capabilityOwner });
             label.append(icon, identity);
             const actions = documentRef.createElement('div');
             actions.className = 'module-compact-actions';
@@ -252,7 +250,8 @@ export function openSettingsController(options = {}) {
                     label: ui.t('显示引导', 'Show guide'),
                     ariaLabel: `${ui.t('显示引导', 'Show guide')}: ${module.name}`,
                     className: 'onboarding-info-btn',
-                    icon: options.createIcon('info', 12),
+                    icon: options.createIcon('info', 16),
+                    iconOnly: true,
                     onPress: event => {
                         event.stopPropagation();
                         options.showOnboarding(module.id);

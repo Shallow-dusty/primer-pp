@@ -8,6 +8,8 @@ export const THEMES = {
         name: "\u{1F30C} Glass",
         vars: {
             '--primer-bg': 'rgba(32, 33, 36, 0.82)',
+            '--primer-surface': '#202124',
+            '--primer-ink': '#e3e3e3',
             '--primer-blur': '24px',
             '--primer-saturate': '180%',
             '--primer-border': 'rgba(255, 255, 255, 0.12)',
@@ -35,6 +37,8 @@ export const THEMES = {
         name: "\u26A1 Cyber",
         vars: {
             '--primer-bg': 'rgba(10, 10, 10, 0.96)',
+            '--primer-surface': '#0a0a0a',
+            '--primer-ink': '#00ff41',
             '--primer-blur': '4px',
             '--primer-saturate': '120%',
             '--primer-border': '#00ff41',
@@ -63,6 +67,8 @@ export const THEMES = {
         name: "\u{1F4C4} Paper",
         vars: {
             '--primer-bg': 'rgba(255, 255, 255, 0.88)',
+            '--primer-surface': '#fff',
+            '--primer-ink': '#1a1a1a',
             '--primer-blur': '20px',
             '--primer-saturate': '150%',
             '--primer-border': 'rgba(0, 0, 0, 0.08)',

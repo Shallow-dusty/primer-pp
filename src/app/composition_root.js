@@ -121,6 +121,9 @@ export function createPrimerComposition({
         },
         onModuleDisabled: () => archiveWiring?.refresh(),
         onModulesChanged() {
+            if (healthService?.isStarted()) {
+                healthService.refresh().catch(error => logger.error('Capability refresh failed', { error: String(error) }));
+            }
             if (!documentRef.getElementById(panelId)) return;
             panel.update();
             if (counter.state.isExpanded) panel.renderDetailsPane();

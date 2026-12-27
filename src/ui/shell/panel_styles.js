@@ -162,6 +162,8 @@ export function createPanelShellCss(panelId) {
             .settings-btn:focus-visible,
             .settings-select:focus-visible,
             .settings-close:focus-visible,
+            .settings-modal [role="switch"]:focus-visible,
+            .onboarding-info-btn:focus-visible,
             .onboarding-close:focus-visible,
             .dash-close:focus-visible,
             .debug-close:focus-visible,
@@ -201,27 +203,30 @@ export function createPanelShellCss(panelId) {
                 animation: overlayIn 0.2s ease-out;
             }
             .settings-modal {
-                width: 300px; max-height: 80vh; overflow-y: auto;
-                background: var(--bg, #202124); border: 1px solid var(--border, rgba(255,255,255,0.1));
+                width: min(368px, 94vw); max-height: 84vh; overflow-y: auto; scrollbar-width: thin;
+                color: var(--primer-ink, #e3e3e3); background: var(--primer-surface, #202124);
+                border: 1px solid var(--border, rgba(255,255,255,0.1)); overscroll-behavior: contain;
                 border-top: 1px solid var(--highlight, rgba(255,255,255,0.08));
                 border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2);
                 font-family: var(--primer-ui-font-family, 'Google Sans', Roboto, sans-serif);
                 animation: modalIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
             }
             .settings-header {
-                padding: 12px 16px; border-bottom: 1px solid var(--divider, rgba(255,255,255,0.1));
+                position: sticky; top: 0; z-index: 2; background: inherit;
+                padding: 6px 14px 6px 20px; border-bottom: 1px solid var(--border);
                 display: flex; justify-content: space-between; align-items: center;
             }
-            .settings-header h3 { margin: 0; font-size: 14px; color: var(--text-main, #fff); font-weight: 500; }
+            .settings-header h3 { margin: 0; font-size: 16px; color: inherit; font-weight: 500; }
+            .settings-header h3, .settings-section-title { display: flex; align-items: center; gap: 7px; }
             .settings-close {
                 width: 44px; height: 44px; padding: 0; border: 0; background: transparent;
                 display: inline-flex; align-items: center; justify-content: center;
                 cursor: pointer; font-size: 18px; color: var(--text-sub, #9aa0a6);
             }
             .settings-close:hover { color: var(--accent, #8ab4f8); }
-            .settings-body { padding: 12px 16px; }
+            .settings-body { padding: 16px 20px; }
             .settings-section { margin-bottom: 16px; }
-            .settings-section-title { font-size: 10px; font-weight: 500; color: var(--text-sub, #9aa0a6); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 8px; }
+            .settings-section-title { font-size: 12px; font-weight: 500; color: var(--text-main, #fff); margin: 0 0 8px; }
             .settings-row {
                 display: flex; justify-content: space-between; align-items: center;
                 padding: 8px 0; border-bottom: 1px solid var(--divider, rgba(255,255,255,0.05));
@@ -309,24 +314,25 @@ export function createPanelShellCss(panelId) {
             .module-text { display: flex; flex-direction: column; }
             .module-name { font-size: 12px; color: var(--text-main, #fff); }
             .module-desc { font-size: 10px; color: var(--text-sub, #9aa0a6); opacity: 0.7; }
-            .toggle-switch {
-                position: relative; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0;
+            .settings-modal input[role="switch"] {
+                appearance: none; margin: 0; position: relative; flex: none; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0;
                 background: transparent; border-radius: 12px;
                 cursor: pointer; transition: background 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             }
-            .toggle-switch::before {
+            .settings-modal input[role="switch"]::before {
                 content: ''; position: absolute; width: 36px; height: 20px; top: 12px; left: 4px;
-                background: var(--btn-bg, rgba(255,255,255,0.1)); border-radius: 10px;
+                background: var(--text-sub); opacity: 0.56; border-radius: 10px;
                 transition: background 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             }
-            .toggle-switch.on::before { background: var(--accent, #8ab4f8); }
-            .toggle-switch::after {
+            .settings-modal input[role="switch"]:checked::before { background: var(--accent, #8ab4f8); opacity: 1; }
+            .settings-modal input[role="switch"]::after {
                 content: ''; position: absolute; top: 14px; left: 6px;
                 width: 16px; height: 16px; background: #fff; border-radius: 50%;
                 transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
                 box-shadow: 0 1px 3px rgba(0,0,0,0.3);
             }
-            .toggle-switch.on::after { transform: translateX(16px); }
+            .settings-modal input[role="switch"]:checked::after { transform: translateX(16px); }
+            .settings-modal .primer-ui-switch { display: flex; align-items: center; gap: 6px; cursor: pointer; }
             .shell-switch-row { min-height: 44px; }
             .settings-switch-row { width: 100%; justify-content: space-between; }
 
@@ -412,6 +418,7 @@ export function createPanelShellCss(panelId) {
 
             /* Details Pane Tab Bar */
             .details-tab-bar {
+                position: sticky; top: 0; z-index: 1; background: var(--primer-surface, #202124);
                 display: grid; grid-template-columns: repeat(auto-fit, minmax(36px, 1fr)); gap: 3px; padding: 0 0 8px 0;
                 border-bottom: 1px solid var(--divider, rgba(255,255,255,0.05));
                 margin-bottom: 8px; overflow-x: auto; scrollbar-width: thin;
@@ -435,14 +442,14 @@ export function createPanelShellCss(panelId) {
             /* Module Toggle Compact */
             .module-toggle-compact {
                 display: flex; justify-content: space-between; align-items: center;
-                min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--divider, rgba(255,255,255,0.05));
+                min-height: 48px; padding: 2px 0; border-bottom: 1px solid var(--divider, rgba(255,255,255,0.05));
             }
             .module-compact-identity {
                 display: flex; flex-direction: column; min-width: 0; gap: 2px;
             }
             .module-capability-meta {
                 display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px;
-                color: var(--text-sub, #9aa0a6); font-size: 10px; line-height: 1.25;
+                color: var(--text-sub, #9aa0a6); font-size: 11px; line-height: 1.25;
             }
             .module-capability-status::before {
                 content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px;
@@ -451,13 +458,14 @@ export function createPanelShellCss(panelId) {
             .module-capability-status[data-capability-state='available']::before { background: #34a853; }
             .module-capability-status[data-capability-state='degraded']::before { background: #f9ab00; }
             .module-capability-status[data-capability-state='unavailable']::before { background: #ea4335; }
-            .module-capability-owner { opacity: 0.82; }
+            .module-capability-owner[data-capability-owner='extension'],
+            .module-capability-status[data-capability-state='disabled']::before { display: none; }
             .module-compact-label {
-                display: flex; align-items: center; gap: 6px;
-                font-size: 11px; color: var(--text-main);
+                display: flex; align-items: center; gap: 10px; min-width: 0;
+                font-size: 13px; color: inherit; line-height: 1.35; overflow-wrap: anywhere;
             }
-            .module-compact-label .module-icon { font-size: 14px; }
-            .module-compact-actions { display: flex; align-items: center; gap: 6px; }
+            .module-compact-label .module-icon { color: var(--text-sub); }
+            .module-compact-actions { display: flex; flex: none; align-items: center; }
 
             /* Onboarding Modal */
             .onboarding-overlay {
@@ -468,7 +476,7 @@ export function createPanelShellCss(panelId) {
             }
             .onboarding-modal {
                 width: 400px; max-width: 92vw; max-height: 80vh; overflow-y: auto;
-                background: var(--bg, #202124); border: 1px solid var(--border, rgba(255,255,255,0.1));
+                background: var(--primer-surface, #202124); border: 1px solid var(--border, rgba(255,255,255,0.1));
                 border-top: 1px solid var(--highlight, rgba(255,255,255,0.08));
                 border-radius: 20px; box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.2);
                 font-family: var(--primer-ui-font-family, 'Google Sans', Roboto, sans-serif);

@@ -381,9 +381,12 @@ describe('panel shell primitives', () => {
             assert.equal(widget.element.contains(panel), true);
         }
         assert.equal(widget.tabs[0].textContent, '');
+        assert.equal(widget.tabs[0].getAttribute('aria-label'), 'Stats');
         assert.equal(widget.tabs[1].textContent, '★');
+        pane.scrollTop = 172;
         widget.tabs[1].dispatchEvent(new FakeEvent('keydown', { key: 'ArrowRight' }));
         assert.equal(controller.activeId, 'broken');
+        assert.equal(pane.scrollTop, 0);
         assert.deepEqual(errors, ['broken']);
         assert.match(widget.panelElements[2].textContent, /Details unavailable/);
         controller.setActive('custom');
@@ -635,11 +638,11 @@ describe('panel shell primitives', () => {
 });
 
 describe('settings capability-health port', () => {
-    it('normalizes every service status into the four shell states and ownership labels', () => {
+    it('distinguishes switched-off modules from failures and preserves native ownership', () => {
         assert.deepEqual(shell.normalizeCapabilityPresentation({ status: 'available' }), { state: 'available', owner: 'extension' });
         assert.deepEqual(shell.normalizeCapabilityPresentation({ status: 'degraded' }), { state: 'degraded', owner: 'extension' });
         assert.deepEqual(shell.normalizeCapabilityPresentation({ status: 'failed' }), { state: 'unavailable', owner: 'extension' });
-        assert.deepEqual(shell.normalizeCapabilityPresentation({ status: 'disabled' }), { state: 'unavailable', owner: 'extension' });
+        assert.deepEqual(shell.normalizeCapabilityPresentation({ status: 'disabled' }), { state: 'disabled', owner: 'extension' });
         assert.deepEqual(shell.normalizeCapabilityPresentation({ status: 'native-owned' }), { state: 'available', owner: 'native' });
         assert.deepEqual(shell.normalizeCapabilityPresentation({
             status: 'available', nativeCapability: { owned: true, policy: 'prefer-native' }
@@ -675,6 +678,9 @@ describe('settings capability-health port', () => {
         assert.equal(handle.element.querySelector('.module-capability-meta').getAttribute('aria-live'), 'polite');
         assert.deepEqual(fixture.calls.find(call => call[0] === 'health-subscribe')[1], { emitCurrent: true });
 
+        fixture.emitHealth({ features: [{ id: 'alpha', status: 'disabled' }] });
+        assert.equal(statusNodes[0].dataset.capabilityState, 'disabled');
+        assert.equal(statusNodes[0].textContent, 'Off');
         fixture.emitHealth({ features: [{ id: 'alpha', status: 'failed' }] });
         assert.equal(statusNodes[0].dataset.capabilityState, 'unavailable');
         assert.equal(statusNodes[1].dataset.capabilityState, 'unknown');

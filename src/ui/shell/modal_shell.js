@@ -60,7 +60,13 @@ export function createShellButton(options = {}) {
     if (options.icon) {
         handle.element.textContent = '';
         options.icon.setAttribute?.('aria-hidden', 'true');
-        handle.element.append(options.icon, handle.element.ownerDocument.createTextNode(` ${options.label}`));
+        const label = handle.element.ownerDocument.createElement('span');
+        label.textContent = ` ${options.label}`;
+        if (options.iconOnly) {
+            label.className = 'primer-ui-visually-hidden';
+            handle.element.title = options.ariaLabel;
+        }
+        handle.element.append(options.icon, label);
     }
     return handle;
 }
