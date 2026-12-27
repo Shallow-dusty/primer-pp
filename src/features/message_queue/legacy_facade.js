@@ -44,6 +44,9 @@ function assertPortableSignal(signal) {
 }
 
 export class LegacyMessageQueueFacade {
+    get name() { return this.labels?.name || 'Message Queue'; }
+    get description() { return this.labels?.description || 'Queue prompts locally with pause, cancel, and reorder controls'; }
+
     constructor(options = {}) {
         requireObject(options, 'Message Queue facade options');
         this.environment = requireObject(options.environment, 'Message Queue environment');
@@ -60,8 +63,7 @@ export class LegacyMessageQueueFacade {
         if (typeof this.nativeUI.showToast !== 'function') throw new TypeError('Message Queue NativeUI.showToast must be a function');
 
         this.id = 'message-queue';
-        this.name = options.labels?.name || 'Message Queue';
-        this.description = options.labels?.description || 'Queue prompts locally with pause, cancel, and reorder controls';
+        this.labels = options.labels;
         this.iconId = 'package';
         this.defaultEnabled = false;
         this.STORAGE_KEY = options.storageKey || LEGACY_MESSAGE_QUEUE_STORAGE_KEY;

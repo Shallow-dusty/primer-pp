@@ -1146,7 +1146,24 @@ describe('production main entry coverage', () => {
             for (let attempt = 0; attempt < 50 && panelCreates === 0; attempt += 1) {
                 await new Promise(resolve => setTimeout(resolve, 1));
             }
+
             assert.ok(panelCreates > 0, 'readiness invokes the production onReady callback');
+
+            const locale = NativeUI.getLocale();
+            const labels = () => ModuleRegistry.getAll().map(module => module.name);
+            NativeUI.setLocale('zh-CN');
+            assert.deepEqual(labels(), [
+                '本地洞察', '归档与导出', '集合', '提示词金库', '默认模型',
+                '批量管理', '搜索与导航', 'UI 自定义', '注释', '消息队列'
+            ]);
+            assert.ok(ModuleRegistry.getAll().every(module => /[一-鿿]/.test(module.description)));
+            NativeUI.setLocale('en');
+            assert.deepEqual(labels(), [
+                'Local Insights', 'Archive & Export', 'Collections', 'Prompt Vault', 'Default Model',
+                'Bulk Lifecycle', 'Search & Navigator', 'UI Tweaks', 'Annotations', 'Message Queue'
+            ]);
+            assert.ok(ModuleRegistry.getAll().every(module => !/[一-鿿]/.test(module.description)));
+            NativeUI.setLocale(locale);
 
             assert.equal(typeof main.startPrimer, 'function');
             assert.equal(typeof main.stopPrimer, 'function');

@@ -320,6 +320,7 @@ export function createPanelPresenter(options = {}) {
         const quotaColor = quotaPct < 60 ? quotaColors.safe : quotaPct < 85 ? quotaColors.warn : quotaColors.danger;
         const quotaText = t(`本机目标 ${used} / ${counter.quotaLimit}`, `Local goal ${used} / ${counter.quotaLimit}`);
         if (elements.quotaWrap) {
+            elements.quotaWrap.setAttribute('aria-label', t('本机每日消息目标', 'Local daily message goal'));
             elements.quotaWrap.setAttribute('aria-valuenow', String(quotaPct));
             elements.quotaWrap.setAttribute('aria-valuetext', quotaText);
         }

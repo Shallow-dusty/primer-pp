@@ -105,8 +105,8 @@ export function createUiTweaksModule({
     if (typeof translate !== 'function') throw new TypeError('UI tweaks translator must be a function');
     return Object.freeze({
         id: 'ui-tweaks',
-        name: translate('UI 自定义', 'UI Tweaks'),
-        description: translate('标题 / 快捷键 / 输入统计 / 布局', 'Title / hotkeys / input stats / layout'),
+        get name() { return translate('UI 自定义', 'UI Tweaks'); },
+        get description() { return translate('标题 / 快捷键 / 输入统计 / 布局', 'Title / hotkeys / input stats / layout'); },
         icon: '\uD83C\uDFA8',
         defaultEnabled: false,
         STORAGE_KEY: LEGACY_PREFERENCE_KEYS.UI_TWEAKS,

@@ -37,6 +37,44 @@ function mount(options) {
 }
 
 describe('Gemini desktop integration', () => {
+    it('keeps standalone labels available and the queue interval tied to the active language', async () => {
+        const { createBatchDeleteModule } = await import('../src/modules/batch_delete.js');
+        const { createQuoteReplyModule } = await import('../src/modules/quote_reply.js');
+        const { FoldersCompatibilityModule } = await import('../src/modules/folders.js');
+        const { MessageQueueModule } = await import('../src/modules/message_queue.js');
+        const { NativeUI } = await import('../src/native_ui.js');
+        const bulk = createBatchDeleteModule();
+        assert.match(bulk.name, /Bulk Lifecycle/);
+        assert.match(bulk.description, /archive/);
+        assert.match(createQuoteReplyModule().description, /quote selected/);
+        assert.ok(new FoldersCompatibilityModule().description);
+        const initial = NativeUI.getLocale();
+        try {
+            NativeUI.setLocale('zh-CN');
+            assert.equal(MessageQueueModule.labels.sendInterval, '发送间隔');
+            NativeUI.setLocale('en');
+            assert.equal(MessageQueueModule.labels.sendInterval, 'Send interval');
+        } finally {
+            NativeUI.setLocale(initial);
+        }
+    });
+
+    it('localizes every search control and count without restarting the index', async () => {
+        const { localizedSearchMessages } = await import('../src/features/search_navigator/messages_zh.js');
+        const { DEFAULT_MESSAGES, textMessage } = await import('../src/features/search_navigator/view_contracts.js');
+        let chinese = true;
+        const labels = localizedSearchMessages((zh, en) => chinese ? zh : en);
+        assert.deepEqual(Object.keys(labels), Object.keys(DEFAULT_MESSAGES));
+        for (const key of Object.keys(labels)) {
+            assert.ok(textMessage(labels, key, 2, 3));
+        }
+        assert.equal(labels.indexReady(2, 3), '已索引 2 个本地对话，共 3 条消息。');
+        assert.equal(labels.quote(), '引用');
+        chinese = false;
+        assert.equal(labels.quote(), 'Quote');
+        assert.equal(labels.results(1), '1 local result.');
+    });
+
     it('restricts bulk actions to rendered, ordinary rows with an action menu', () => {
         const nodes = mount({});
         const list = nodes.get('list');

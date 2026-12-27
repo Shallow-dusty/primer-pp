@@ -78,8 +78,6 @@ export class LegacyPromptVaultFacade {
         this.FileReader = Reader;
         this.ui = ui;
         this.id = 'prompt-vault';
-        this.name = t('提示词金库', 'Prompt Vault');
-        this.description = t('版本化提示词配方与安全草稿插入', 'Versioned prompt recipes with safe draft insertion');
         this.iconId = 'gem';
         this.defaultEnabled = false;
         this.STORAGE_KEY = 'gemini_prompt_vault';
@@ -97,14 +95,16 @@ export class LegacyPromptVaultFacade {
         this._transfer = null;
     }
 
+    get name() { return this.t('提示词金库', 'Prompt Vault'); }
+    get description() { return this.t('版本化提示词配方与安全草稿插入', 'Versioned prompt recipes with safe draft insertion'); }
     configureCapabilities(capabilities = {}) {
         if (!capabilities || typeof capabilities !== 'object' || Array.isArray(capabilities)) {
             throw new TypeError('Prompt Vault capabilities must be an object');
         }
+        if (typeof capabilities.translate === 'function') this.t = capabilities.translate;
         this._capabilities = { ...this._capabilities, ...capabilities };
         return this;
     }
-
     async init(context = {}) {
         if (this._started) return this;
         this.document ||= context.document || globalThis.document;

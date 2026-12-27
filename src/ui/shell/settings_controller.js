@@ -208,6 +208,7 @@ export function openSettingsController(options = {}) {
         register(controls, adoptedShell
             ? { destroy: () => shell.destroy({ remove: false }) }
             : shell);
+        modal.setAttribute('aria-label', ui.t('设置', 'Settings'));
         core.applyTheme(modal, options.getTheme());
         const body = shell.body;
 
@@ -321,7 +322,7 @@ export function openSettingsController(options = {}) {
             moduleSection.section.setAttribute('data-module-settings-id', module.id);
             moduleSection.heading.append(
                 options.renderModuleIcon(module, 12),
-                documentRef.createTextNode(` ${ui.t('设置', 'Settings')}`)
+                documentRef.createTextNode(` ${module.name}`)
             );
             module.renderToSettings(moduleSection.section);
             body.appendChild(moduleSection.section);

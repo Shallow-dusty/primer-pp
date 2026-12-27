@@ -30,9 +30,9 @@ function getOnboarding() {
 export function createLegacyChatNotesModule() {
     const host = {
         id: 'chat-notes',
-        name: NativeUI.t('注释', 'Annotations'),
-        legacyName: NativeUI.t('对话笔记', 'Chat Notes'),
-        description: NativeUI.t('为对话或消息保存本地注释', 'Save local annotations for conversations or messages'),
+        get name() { return NativeUI.t('注释', 'Annotations'); },
+        get legacyName() { return NativeUI.t('对话笔记', 'Chat Notes'); },
+        get description() { return NativeUI.t('为对话或消息保存本地注释', 'Save local annotations for conversations or messages'); },
         iconId: 'pin',
         defaultEnabled: false,
         STORAGE_KEY: 'gemini_chat_notes',

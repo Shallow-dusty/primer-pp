@@ -42,6 +42,7 @@ export function openOnboardingController(options = {}) {
         modal.replaceChildren();
         const language = languageOf(ui);
         const copy = content[language] || content.zh || content.en || {};
+        modal.setAttribute('aria-label', ui.t(`${module.name} 引导`, `${module.name} guide`));
 
         const header = documentRef.createElement('header');
         header.className = 'onboarding-header';
@@ -108,7 +109,7 @@ export function openOnboardingController(options = {}) {
     const firstFocus = render();
     dialogHandle = ui.openDialog({
         id: modalId,
-        ariaLabel: ui.t(`${module.name} 引导`, `${module.name} guide`),
+        ariaLabel: modal.getAttribute('aria-label'),
         overlayClass: 'onboarding-overlay',
         contentElement: modal,
         initialFocus: firstFocus,

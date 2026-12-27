@@ -118,7 +118,7 @@ describe('app smoke checks', () => {
         assert.match(main, /GuidedTour\.configurePorts\(\{ storage: platform\.storage \}\)/);
         assert.match(main, /const notifications = Object\.freeze\(\{[\s\S]*?NativeUI\.showToast/);
         assert.match(main, /const shell = Object\.freeze\(\{ openModule: id => PanelUI\.openModule\(id\) \}\)/);
-        assert.match(main, /PromptVaultModule\.configureCapabilities\(\{ notifications, shell \}\)/);
+        assert.match(main, /PromptVaultModule\.configureCapabilities\(\{ notifications, shell, translate \}\)/);
         assert.match(main, /flushPlatform: platform\.storage\.flush/);
         assert.match(main, /createPersistedReloadHandler\(\{/);
         assert.doesNotMatch(main, /\bGM_[A-Za-z0-9_]+\b|globalThis\.GM\b/);

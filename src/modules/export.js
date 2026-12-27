@@ -99,11 +99,13 @@ const view = createArchiveExportView({
 
 export const ExportModule = {
     id: 'export',
-    name: NativeUI.t('归档与导出', 'Archive & Export'),
-    description: NativeUI.t(
-        '可移植备份、恢复预演与 JSON / CSV / Markdown / HTML / DOCX 导出',
-        'Portable backup, restore dry runs, and JSON / CSV / Markdown / HTML / DOCX export'
-    ),
+    get name() { return NativeUI.t('归档与导出', 'Archive & Export'); },
+    get description() {
+        return NativeUI.t(
+            '可移植备份、恢复预演与 JSON / CSV / Markdown / HTML / DOCX 导出',
+            'Portable backup, restore dry runs, and JSON / CSV / Markdown / HTML / DOCX export'
+        );
+    },
     iconId: 'download',
     defaultEnabled: true,
     capabilities: Object.freeze({ [BULK_LIFECYCLE_ARCHIVE_CAPABILITY]: bulkLifecycleArchiveCapability }),

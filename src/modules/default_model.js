@@ -103,8 +103,8 @@ export function createDefaultModelModule({
     if (typeof translate !== 'function') throw new TypeError('Default model translator must be a function');
     return Object.freeze({
         id: 'default-model',
-        name: translate('默认模型', 'Default Model'),
-        description: translate('为新对话应用首选模型', 'Apply a preferred model to new chats'),
+        get name() { return translate('默认模型', 'Default Model'); },
+        get description() { return translate('为新对话应用首选模型', 'Apply a preferred model to new chats'); },
         icon: '\uD83E\uDD16',
         iconId: 'settings',
         defaultEnabled: false,

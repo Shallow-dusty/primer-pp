@@ -32,9 +32,13 @@ export function createBatchDeleteModule(initialOptions = {}) {
         id: 'batch-delete',
         key: 'batch-delete',
         toggleId: 'batch-delete',
-        name: '批量生命周期 / Bulk Lifecycle',
+        get name() { return options.translate?.('批量管理', 'Bulk Lifecycle') ?? '批量生命周期 / Bulk Lifecycle'; },
         legacyName: '批量删除 / Batch Delete',
-        description: '显式选择、归档、预览并安全删除对话 / Explicitly select, archive, preview, and safely delete conversations',
+        get description() {
+            const zh = '显式选择、归档、预览并安全删除对话';
+            const en = 'Explicitly select, archive, preview, and safely delete conversations';
+            return options.translate?.(zh, en) ?? zh + ' / ' + en;
+        },
         icon: '\uD83D\uDDD1\uFE0F',
         iconId: 'trash',
         defaultEnabled: false,

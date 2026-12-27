@@ -200,7 +200,9 @@ export const PanelUI = {
 
             if (!this._localeUnsubscribe) {
                 this._localeUnsubscribe = NativeUI.subscribeLocale(() => {
-                    if (!this._isPanelComplete(document.getElementById(PANEL_ID))) return;
+                    const panel = document.getElementById(PANEL_ID);
+                    if (!this._isPanelComplete(panel)) return;
+                    panel.setAttribute('aria-label', NativeUI.t('Primer++ 控制面板', 'Primer++ control panel'));
                     this._getPresenter().reset();
                     this._prevTabIds = null;
                     this._syncDetailsDisclosure(counter.state.isExpanded);

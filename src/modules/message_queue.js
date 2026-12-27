@@ -7,12 +7,14 @@ import { createIcon } from '../icons.js';
 import { createLegacyMessageQueueModule } from '../features/message_queue/index.js';
 
 const labels = Object.freeze({
-    name: NativeUI.t('消息队列', 'Message Queue'),
-    description: NativeUI.t(
-        '本地排队发送 Prompt，支持暂停、取消和重排',
-        'Queue prompts locally with pause, cancel, and reorder controls'
-    ),
-    sendInterval: NativeUI.t('发送间隔', 'Send interval')
+    get name() { return NativeUI.t('消息队列', 'Message Queue'); },
+    get description() {
+        return NativeUI.t(
+            '本地排队发送 Prompt，支持暂停、取消和重排',
+            'Queue prompts locally with pause, cancel, and reorder controls'
+        );
+    },
+    get sendInterval() { return NativeUI.t('发送间隔', 'Send interval'); }
 });
 
 /** Thin registry facade; the injected view retains `input.type = 'number'`. */

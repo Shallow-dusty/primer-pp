@@ -47,9 +47,13 @@ export function createQuoteReplyModule(initialOptions = {}) {
         id: 'quote-reply',
         key: 'quote-reply',
         toggleId: 'quote-reply',
-        name: '搜索与导航 / Search & Navigator',
+        get name() { return options.translate?.('搜索与导航', 'Search & Navigator') ?? '搜索与导航 / Search & Navigator'; },
         legacyName: '引用回复 / Quote Reply',
-        description: '搜索本地归档、定位消息并引用所选内容 / Search local archives, locate messages, and quote selected text',
+        get description() {
+            const zh = '搜索本地归档、定位消息并引用所选内容';
+            const en = 'Search local archives, locate messages, and quote selected text';
+            return options.translate?.(zh, en) ?? zh + ' / ' + en;
+        },
         icon: '\uD83D\uDD0E',
         defaultEnabled: false,
 

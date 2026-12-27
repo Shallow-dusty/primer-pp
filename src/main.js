@@ -32,12 +32,13 @@ import {
 } from './app/public_bridge.js';
 import { debugExportAdapterProbe } from './debug_utils.js';
 
-import { CounterModule } from './modules/counter.js';
+import { CounterModule, configureCounterModule } from './modules/counter.js';
 import { ExportModule } from './modules/export.js';
 import { FoldersModule } from './modules/folders.js';
 import { PromptVaultModule } from './modules/prompt_vault.js';
 import { DefaultModelModule } from './modules/default_model.js';
 import { BatchDeleteModule } from './modules/batch_delete.js';
+import { localizedSearchMessages } from './features/search_navigator/messages_zh.js';
 import { QuoteReplyModule } from './modules/quote_reply.js';
 import { UITweaksModule } from './modules/ui_tweaks.js';
 import { ChatNotesModule } from './modules/chat_notes.js';
@@ -48,20 +49,14 @@ configureLoggerRuntime({ storage: platform.storage });
 configureStateRuntime({ storage: platform.storage });
 configureCoreRuntime({ storage: platform.storage });
 configureNativeUIRuntime({ storage: platform.storage });
+const translate = NativeUI.t.bind(NativeUI);
+configureCounterModule({ translate });
 ModuleRegistry.configureRuntime({ storage: platform.storage });
 DOMWatcher.configure({ attributeFilter: GeminiAdapter.SELECTORS.MUTATION_ATTRIBUTE_FILTER });
 
 const moduleCatalog = createModuleCatalog([
-    CounterModule,
-    ExportModule,
-    FoldersModule,
-    PromptVaultModule,
-    DefaultModelModule,
-    BatchDeleteModule,
-    QuoteReplyModule,
-    UITweaksModule,
-    ChatNotesModule,
-    MessageQueueModule
+    CounterModule, ExportModule, FoldersModule, PromptVaultModule, DefaultModelModule,
+    BatchDeleteModule, QuoteReplyModule, UITweaksModule, ChatNotesModule, MessageQueueModule
 ]);
 registerModuleCatalog(ModuleRegistry, moduleCatalog);
 
@@ -106,7 +101,10 @@ PanelUI.configureShellPorts({
     notifications
 });
 GuidedTour.configurePorts({ storage: platform.storage });
-PromptVaultModule.configureCapabilities({ notifications, shell });
+FoldersModule.configure({ translate });
+BatchDeleteModule.configure({ translate });
+QuoteReplyModule.configure({ translate, messages: localizedSearchMessages(translate) });
+PromptVaultModule.configureCapabilities({ notifications, shell, translate });
 
 function onPanelRemoved() {
     // The shell is application infrastructure, not a side effect of Counter.

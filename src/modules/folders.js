@@ -42,8 +42,6 @@ export class FoldersCompatibilityModule {
         if (typeof runtimeFactory !== 'function') throw new TypeError('Folders runtimeFactory must be a function');
         if (typeof sessionProvider !== 'function') throw new TypeError('Folders sessionProvider must be a function');
         this.id = 'folders';
-        this.name = defaultTranslate('集合', 'Collections');
-        this.description = defaultTranslate('嵌套集合、标签与规则整理', 'Nested collections, tags, and rule-based organization');
         this.iconId = 'folder';
         this.defaultEnabled = false;
         this.STORAGE_KEY = LEGACY_FOLDERS_KEY;
@@ -58,6 +56,11 @@ export class FoldersCompatibilityModule {
             getRuntime: () => this._runtime,
             getClock: runtime => runtime.clock ?? this._runtimeOptions.clock ?? (() => new Date().toISOString())
         });
+    }
+
+    get name() { return (this._runtimeOptions.translate ?? defaultTranslate)('集合', 'Collections'); }
+    get description() {
+        return (this._runtimeOptions.translate ?? defaultTranslate)('嵌套集合、标签与规则整理', 'Nested collections, tags, and rule-based organization');
     }
 
     get data() {
