@@ -37,8 +37,84 @@ function mount(options) {
 }
 
 describe('Gemini desktop integration', () => {
+    it('restricts bulk actions to rendered, ordinary rows with an action menu', () => {
+        const nodes = mount({});
+        const list = nodes.get('list');
+        const link = nodes.get('link');
+        list.getClientRects = link.getClientRects = () => [{}];
+        assert.equal(adapter.isBulkListReady(), true);
+        const ids = () => adapter.scanSidebarChatLinks({forBulk:true}).map(row => row.id);
+        appendFixtureNode(document, {key:'outside',tag:'a',attrs:{href:'/app/unrelated'}},'main');
+        assert.deepEqual(ids(), ['sample']);
+        link.getClientRects = () => [];
+        assert.deepEqual(ids(), []);
+        assert.equal(adapter.scanSidebarChatLinks().length, 1);
+        link.getClientRects = () => [{}];
+        appendFixtureNode(document, {key:'task-state',tag:'span'}, 'empty-badge');
+        assert.deepEqual(ids(), []);
+        list.getClientRects = () => [];
+        assert.equal(adapter.isBulkListReady(), false);
+        const plain = mount({});
+        plain.get('link').getClientRects = () => [{}];
+        plain.get('row').children = [plain.get('link')];
+        assert.deepEqual(ids(), []);
+        plain.get('row')._attributes.delete('data-test-id');
+        assert.deepEqual(ids(), []);
+        plain.get('list')._attributes.delete('data-test-id');
+        assert.deepEqual(ids(), []);
+        assert.equal(adapter.isBulkListReady(), false);
+    });
+
+    it('binds a delete action to one expanded trigger, then requires one explicit enabled delete button', () => {
+        const nodes = mount({page:'detail',overlay:'conversation'});
+        const trigger = nodes.get('row-menu');
+        const action = nodes.get('delete');
+        assert.equal(adapter.getDeleteMenuItem(trigger), null);
+        trigger._attributes.set('aria-controls','owned');
+        assert.equal(adapter.getDeleteMenuItem(trigger), null);
+        trigger._attributes.set('aria-expanded','true');
+        document.getElementById = () => null;
+        assert.equal(adapter.getDeleteMenuItem(trigger), null);
+        document.getElementById = id => id==='owned' && nodes.get('menu');
+        assert.equal(adapter.getDeleteMenuItem(trigger), action);
+        action.disabled = true;
+        assert.equal(adapter.getDeleteMenuItem(trigger),null);
+        action.disabled = false;
+        action._attributes.set('aria-disabled','true');
+        assert.equal(adapter.getDeleteMenuItem(trigger),null);
+        action._attributes.delete('aria-disabled');
+        appendFixtureNode(document,{key:'dup-delete',tag:'button',attrs:{role:'menuitem','data-test-id':'delete-button'}},'menu');
+        assert.equal(adapter.getDeleteMenuItem(trigger),null);
+        const dialog = appendFixtureNode(document,{key:'dialog',tag:'mat-dialog-container',attrs:{role:'dialog'}});
+        const button = appendFixtureNode(document,{key:'ok',tag:'button',text:'Confirm'},'dialog');
+        assert.equal(adapter.getDialogConfirmButton(dialog,true),null);
+        button.textContent='Delete';
+        assert.equal(adapter.getDialogConfirmButton(dialog,true),button);
+        button.disabled=true;
+        assert.equal(adapter.getDialogConfirmButton(dialog,true),null);
+        button.disabled=false;
+        button._attributes.set('aria-disabled','true');
+        assert.equal(adapter.getDialogConfirmButton(dialog,true),null);
+        button._attributes.delete('aria-disabled');
+        appendFixtureNode(document,{key:'dup-confirm',tag:'button',text:'删除'},'dialog');
+        assert.equal(adapter.getDialogConfirmButton(dialog,true),null);
+    });
+
+    it('notifies other tools once per change to the collection filter', async () => {
+        const {CollectionsSidebarView} = await import('../src/features/collections/sidebar_view.js');
+        const updates = [];
+        const view = new CollectionsSidebarView({
+            document:{defaultView:{Event,dispatchEvent:e=>updates.push(e.type)}}
+        });
+        view._reportFilter('option');
+        view._reportFilter('option');
+        view._reportFilter(null);
+        assert.deepEqual(updates,['primer:visible-chats','primer:visible-chats']);
+    });
+
     it('distinguishes a completed Chat from tasks, inactive rows and incomplete surfaces', () => {
         const nodes = mount({page:'detail'});
+        assert.deepEqual([...adapter.getKnownChatIds()], ['sample']);
         assert.equal(adapter.composerSurface(), 'Unverified');
         const link = nodes.get('link');
         link._attributes.set('aria-current','page');
@@ -102,6 +178,7 @@ describe('Gemini desktop integration', () => {
         nodes.get('model').textContent = 'unavailable';
         nodes.get('choice-1')._attributes.set('aria-checked','false');
         assert.equal(metrics.getModelBadge().label, '—');
+        assert.equal(counter.getModelBadge.call({ detectModel: () => 'future-model' }).label, '—');
         mount({guest:true,zh:true,overlay:'models',draft:true});
         assert.equal(metrics.getModelBadge().label, 'Auto');
         assert.equal(adapter.findModelMenuItem('carbon'), null);

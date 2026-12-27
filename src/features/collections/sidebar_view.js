@@ -6,12 +6,13 @@ export class CollectionsSidebarView {
         this.translate = translate;
         this.dragState = dragState;
         this.filterBar = null;
+        this.activeFilter = null;
         this.chatBindings = [];
         this.sidebarChats = [];
     }
 
     render({ container, collections, chats, activeFilter, onFilter, onAssignChat }) {
-        this.clear();
+        this.clear(true);
         if (!container) return false;
         const bar = this.document.createElement('nav');
         bar.id = COLLECTIONS_VIEW_IDS.sidebarFilter;
@@ -36,10 +37,18 @@ export class CollectionsSidebarView {
         this.filterBar = bar;
         this.sidebarChats = chats;
         for (const chat of chats) this._bindChat(chat, collections, activeFilter);
+        this._reportFilter(activeFilter);
         return true;
     }
 
-    clear() {
+    _reportFilter(filter) {
+        if (this.activeFilter === filter) return;
+        this.activeFilter = filter;
+        const view = this.document.defaultView;
+        if (view?.Event) view.dispatchEvent(new view.Event('primer:visible-chats'));
+    }
+
+    clear(rendering = false) {
         for (const binding of this.chatBindings) {
             binding.element.removeEventListener?.('dragstart', binding.start);
             binding.element.removeEventListener?.('dragend', binding.end);
@@ -53,6 +62,7 @@ export class CollectionsSidebarView {
         this.filterBar?.remove();
         this.filterBar = null;
         this.dragState.chatId = null;
+        if (!rendering) this._reportFilter(null);
     }
 
     _bindChat(chat, collections, activeFilter) {

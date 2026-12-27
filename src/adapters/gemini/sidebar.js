@@ -16,12 +16,20 @@ export const sidebarMethods = Object.freeze({
         return sidebar ? (sidebar.querySelector(SELECTORS.SIDEBAR_OVERFLOW) || sidebar) : null;
     },
 
-    scanSidebarChatLinks() {
+    scanSidebarChatLinks({ forBulk = false } = {}) {
         const items = [];
-        for (const element of document.querySelectorAll(SELECTORS.CHAT_LINK)) {
+        const list = document.querySelector(SELECTORS.SIDEBAR_CONVERSATIONS_LIST);
+        const root = list || this.getSidebar();
+        if (!root) return items;
+        for (const element of root.querySelectorAll(SELECTORS.CHAT_LINK)) {
             const href = element.getAttribute('href');
             const id = extractGeminiChatId(href);
             if (!id) continue;
+            if (forBulk) {
+                const row = element.closest(SELECTORS.CHAT_ROW_WRAPPER);
+                if (!list || !row || row.querySelector('remy-goal-status-badge *')
+                    || !element.getClientRects().length || !this.getChatRowMoreButton(element)) continue;
+            }
             const titleNode = [...element.querySelectorAll('span, div')].find(node => (
                 !node.closest?.('[data-primer-sidebar-control]') && node.textContent?.trim()
             ));
@@ -34,6 +42,11 @@ export const sidebarMethods = Object.freeze({
             items.push({ id, title, element, href });
         }
         return items;
+    },
+
+    isBulkListReady() {
+        const list = document.querySelector(SELECTORS.SIDEBAR_CONVERSATIONS_LIST);
+        return !!list && !this.getConfirmDialog() && !!list.getClientRects().length;
     },
 
     openChatLocator(locator) {

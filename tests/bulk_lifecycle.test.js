@@ -1060,6 +1060,31 @@ describe('injected Gemini bulk lifecycle adapter', () => {
         assert.equal(routes, 2);
     });
 
+    it('refuses hidden selections and never assumes a disappearing list is confirmation', async () => {
+        const { feature, adapter: state } = createFeature();
+        feature.start();
+        feature.selectAllVisible();
+        state.items.clear();
+        assert.equal(feature.openPreview(), null);
+        assert.deepEqual(feature.selectedIds, []);
+        await feature.stop();
+        const document = new FakeDocument();
+        const window = new FakeWindow();
+        const gemini = makeRawGemini(document);
+        let ready = false;
+        gemini.isBulkListReady = () => ready;
+        const adapter = api.createGeminiBulkLifecycleAdapter({
+            gemini, document, window, wait: async () => {}, deleteVerificationAttempts:1
+        });
+        const scope = adapter.getRunScope();
+        assert.deepEqual(await adapter.deleteConversation(conversation('a'),{scope}),{stale:true});
+        assert.equal(gemini.menu.clicked, 0);
+        ready = true;
+        gemini.confirm.addEventListener('click', () => {ready = false;gemini.values = [];});
+        await assert.rejects(adapter.deleteConversation(conversation('a'),{scope}),/remained/);
+        assert.equal(gemini.confirm.clicked,1);
+    });
+
     it('performs one guarded native delete and rechecks the snapshot immediately before confirm', async () => {
         const document = new FakeDocument();
         const window = new FakeWindow();

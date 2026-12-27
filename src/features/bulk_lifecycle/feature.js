@@ -117,6 +117,7 @@ export class BulkLifecycleFeature {
     }
 
     selectAllVisible() {
+        this.selection.clear();
         this.selection.selectAll(this._listItems());
         this._refreshAll();
     }
@@ -198,6 +199,11 @@ export class BulkLifecycleFeature {
 
     openPreview() {
         if (this.runner.active || this.selection.size === 0) return null;
+        const available = new Set(this._listItems().map(item => item.fingerprint));
+        if (this.selection.items.some(item => !available.has(item.fingerprint))) {
+            this.clearSelection();
+            return null;
+        }
         const snapshot = this.selection.capture({
             scope: this.adapter.getRunScope(),
             capturedAt: String(this.now())

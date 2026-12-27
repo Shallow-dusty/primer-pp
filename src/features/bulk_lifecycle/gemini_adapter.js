@@ -71,7 +71,7 @@ export function createGeminiBulkLifecycleAdapter({
     let activeSession = sessionKey(session);
 
     function rawItems() {
-        return gemini.scanSidebarChatLinks();
+        return gemini.scanSidebarChatLinks({ forBulk: true });
     }
 
     function findRaw(id) {
@@ -142,14 +142,17 @@ export function createGeminiBulkLifecycleAdapter({
             if (typeof listener !== 'function') throw new TypeError('Route listener must be a function');
             windowRef.addEventListener('popstate', listener);
             windowRef.addEventListener('hashchange', listener);
+            windowRef.addEventListener('primer:visible-chats', listener);
             return () => {
                 windowRef.removeEventListener('popstate', listener);
                 windowRef.removeEventListener('hashchange', listener);
+                windowRef.removeEventListener('primer:visible-chats', listener);
             };
         },
 
         async deleteConversation(expected, { signal, scope } = {}) {
             assertActive(signal);
+            if (gemini.isBulkListReady?.() === false) return { stale: true };
             const raw = findRaw(expected.id);
             if (!raw || !conversationMatches(expected, raw)) return { stale: true };
             const sameScope = this.getRunScope();
@@ -166,30 +169,34 @@ export function createGeminiBulkLifecycleAdapter({
                 assertActive(signal);
                 const menuButton = gemini.getChatRowMoreButton(raw.element);
                 if (!menuButton) throw new Error('Conversation menu button not found');
-                (menuButton.closest?.('button') || menuButton).click();
+                const trigger = menuButton.closest?.('button') || menuButton;
+                trigger.click();
                 await pause(180, signal);
                 assertActive(signal);
-                const deleteButton = gemini.getDeleteMenuItem();
+                const deleteButton = gemini.getDeleteMenuItem(trigger);
                 if (!deleteButton) throw new Error('Delete menu item not found');
                 deleteButton.click();
                 await pause(180, signal);
                 assertActive(signal);
 
                 const latest = findRaw(expected.id);
-                if (!latest || !conversationMatches(expected, latest)) {
+                if (!latest || !conversationMatches(expected, latest)
+                    || currentRoute() !== scope.routeKey || activeSession !== scope.sessionKey) {
                     dismissTransientUi();
                     return { stale: true };
                 }
                 const dialog = gemini.getConfirmDialog();
                 if (!dialog) throw new Error('Delete confirmation dialog not found');
-                const confirm = gemini.getDialogConfirmButton(dialog);
+                const confirm = gemini.getDialogConfirmButton(dialog, true);
                 if (!confirm) throw new Error('Delete confirmation button not found');
                 assertActive(signal);
                 confirm.click();
                 for (let attempt = 0; attempt < deleteVerificationAttempts; attempt += 1) {
                     await pause(120, signal);
                     assertActive(signal);
-                    if (!findRaw(expected.id)) return { deleted: true };
+                    // A filter or temporary unmount must not count as deletion.
+                    if (gemini.isBulkListReady?.() !== false
+                        && !gemini.scanSidebarChatLinks().some(item => item.id === expected.id)) return { deleted: true };
                 }
                 throw new Error('Conversation remained after delete confirmation');
             } catch (error) {
