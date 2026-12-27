@@ -34,11 +34,14 @@ export function createArchiveExportView({
         injectNativeUI() {
             const document = globalThis.document;
             const nativeId = 'gc-export-native';
-            if (document.getElementById(nativeId)) return;
-
             const title = getChatHeader();
             const parent = title?.parentElement;
             if (!parent) return;
+            const existing = document.getElementById(nativeId);
+            if (existing) {
+                if (existing.parentElement !== parent) parent.appendChild(existing);
+                return;
+            }
 
             const button = document.createElement('button');
             button.id = nativeId;

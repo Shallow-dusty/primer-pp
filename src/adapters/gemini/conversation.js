@@ -29,9 +29,17 @@ function focusMessageNode(target) {
 }
 
 export const conversationMethods = Object.freeze({
+    getKnownChatIds() {
+        return new Set(Array.from(document.querySelectorAll('conversations-list a[href]'),
+            link => extractGeminiChatId(link.getAttribute('href'))));
+    },
+
     getChatHeader() {
         const moreButton = firstMatch(document, SELECTORS.CHAT_HEADER_MORE_BTN);
-        return moreButton ? (moreButton.parentElement || moreButton) : firstMatch(document, SELECTORS.CHAT_HEADER_TITLE);
+        // Accessibility headings can mount before the real action bar. Do not
+        // inject a button into their full-height chat container.
+        return moreButton ? (moreButton.parentElement || moreButton)
+            : firstMatch(document, SELECTORS.CHAT_HEADER_TITLE.slice(0, -1));
     },
 
     getChatTitleText() {

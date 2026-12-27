@@ -274,11 +274,11 @@ function makeDefaultController(options = {}) {
 
 describe('legacy preference persistence and small primitives', () => {
     it('normalizes model and UI schemas without reviving retired Gemini entries', () => {
-        assert.deepEqual(preferences.DEFAULT_MODEL_KEYS, ['flash', 'thinking', 'pro']);
+        assert.deepEqual(preferences.DEFAULT_MODEL_KEYS, ['inherit', 'auto', 'helium', 'neon', 'carbon', 'flash', 'thinking', 'pro']);
         assert.equal(preferences.normalizePreferredModel('flash'), 'flash');
         assert.equal(preferences.normalizePreferredModel('thinking'), 'thinking');
         assert.equal(preferences.normalizePreferredModel('pro'), 'pro');
-        assert.equal(preferences.normalizePreferredModel('other'), 'pro');
+        assert.equal(preferences.normalizePreferredModel('other'), 'inherit');
 
         const pro = { key: 'pro', label: 'Pro', element: {} };
         const lite = { key: 'flash', label: 'Flash Lite', element: {} };
@@ -477,6 +477,47 @@ describe('legacy preference persistence and small primitives', () => {
 });
 
 describe('default model capability and controller', () => {
+    it('respects a blank Chat, verifies live model changes and leaves locked choices alone', async () => {
+        const src = defaultAdapter({currentModel:'helium'});
+        const editor = {textContent:''};
+        src.getInputEditor = () => editor;
+        let active = true;
+        src.getActiveToolMode = () => ({active});
+        const port = defaultModuleExports.createDefaultModelAdapter({adapter:src});
+        assert.equal(port.isNewChatUrl(), false);
+        active = false;
+        editor.textContent='Draft';
+        assert.equal(port.isNewChatUrl(), false);
+        editor.textContent='';
+        assert.equal(port.isNewChatUrl(), true);
+        assert.equal(port.verifySelection('helium'), true);
+        assert.equal(preferences.chooseModelOption([{ key:'carbon', disabled:true, element:{} }], 'carbon'), null);
+        const setup = makeDefaultController({adapter:port, repository:new FakeRepository('inherit')});
+        await setup.controller.start();
+        assert.equal((await setup.controller.applyToCurrentNewChat()).status, 'unchanged');
+        setup.controller.renderSettings('container');
+        const list=setup.surface.state.rendered.options.options;
+        assert.deepEqual(list, ['inherit','auto','helium','neon','carbon']);
+        const ui=preferences.createDomPreferencesSurface({getDocument:()=>new FakeDocument()});
+        const input=ui.renderModelPreference(new FakeElement('div'), {value:'inherit',options:list,onChange(){}});
+        assert.equal(input.control.children[0].textContent,'Follow Gemini');
+        input.destroy();
+        await setup.controller.setPreferredModel('neon');
+        await setup.controller.whenIdle();
+        assert.equal(setup.controller.refreshIndicator(), false);
+        await setup.controller.stop();
+
+        let alive = true;
+        src.state.options=[{key:'neon',element:{}}];
+        const surface=defaultSurface();
+        surface.activate=()=>{src.state.currentModel='neon';return true;};
+        const switcher = new preferences.DefaultModelSwitcher({adapter:port,surface,waitFor:async f=>f()});
+        assert.equal((await switcher.apply({model:'neon',isCurrent:()=>alive})).status,'applied');
+        src.state.currentModel='helium';
+        surface.activate=()=>{alive=false;return true;};
+        assert.equal((await switcher.apply({model:'neon',isCurrent:()=>alive})).status,'cancelled');
+    });
+
     it('validates switcher collaborators and handles every safe switch outcome', async () => {
         const adapter = defaultAdapter();
         const surface = defaultSurface();
@@ -691,8 +732,10 @@ describe('default model capability and controller', () => {
         assert.equal(setup.surface.state.indicatorCleanups, 2);
 
         assert.equal(setup.controller.renderSettings('container'), 'model-view');
-        assert.deepEqual(setup.surface.state.rendered.options.options, ['flash', 'thinking', 'pro']);
-        assert.equal(await setup.surface.state.rendered.options.onChange('invalid'), 'pro');
+        assert.deepEqual(setup.surface.state.rendered.options.options, preferences.DEFAULT_MODEL_KEYS);
+        assert.equal(await setup.surface.state.rendered.options.onChange('invalid'), 'inherit');
+        assert.equal(setup.repository.saves.at(-1), 'inherit');
+        assert.equal(await setup.surface.state.rendered.options.onChange('pro'), 'pro');
         assert.equal(setup.repository.saves.at(-1), 'pro');
         assert.equal((await setup.controller.applyToCurrentNewChat()).status, 'not-new-chat');
 
@@ -1665,7 +1708,7 @@ describe('thin compatibility facades and default composition', () => {
             logger: { warn(message) { warnings.push(message); } }
         });
         await storageController.start();
-        assert.equal(storageController.preferredModel, 'pro');
+        assert.equal(storageController.preferredModel, 'inherit');
         assert.equal(warnings.length, 1);
         await storageController.stop();
 

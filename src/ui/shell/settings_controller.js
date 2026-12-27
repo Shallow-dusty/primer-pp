@@ -352,7 +352,7 @@ export function openSettingsController(options = {}) {
         reset.section.appendChild(resetField.element);
         body.appendChild(reset.section);
 
-        const quota = createSection(documentRef, ui.t('每日配额', 'Daily Quota'));
+        const quota = createSection(documentRef, ui.t('本机每日目标', 'Local daily goal'));
         const quotaInput = documentRef.createElement('input');
         quotaInput.type = 'number';
         quotaInput.min = '1';
@@ -368,7 +368,7 @@ export function openSettingsController(options = {}) {
         };
         const quotaField = register(controls, FormField({
             document: documentRef,
-            label: ui.t('消息限制', 'Message Limit'),
+            label: ui.t('消息条数', 'Message count'),
             control: quotaInput
         }));
         quotaField.element.className += ' settings-row';

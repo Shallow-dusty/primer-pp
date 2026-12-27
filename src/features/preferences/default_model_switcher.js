@@ -69,6 +69,10 @@ export class DefaultModelSwitcher {
             }
             if (option.active) this._dismissMenu(menu);
             else if (this._openMenu === menu) this._openMenu = null;
+            if (this.adapter.verifySelection) {
+                await this.waitFor(() => !isCurrent() || this.adapter.verifySelection(model), this.menuTimeoutMs);
+                if (!isCurrent()) return Object.freeze({ status: 'cancelled' });
+            }
             this.logger.info('Preferred model applied', { from: currentModel, to: model });
             return Object.freeze({
                 status: option.active ? 'already-selected' : 'applied',

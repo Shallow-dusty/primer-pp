@@ -327,7 +327,7 @@ describe('panel shell primitives', () => {
         assert.equal(shell.isPanelLayoutComplete(layout.container), true);
         assert.equal(layout.details.inert, false);
         const quota = layout.container.querySelector('#g-quota-wrap');
-        assert.equal(quota.getAttribute('aria-label'), 'Daily quota usage');
+        assert.equal(quota.getAttribute('aria-label'), 'Local daily message goal');
         assert.equal(quota.getAttribute('aria-describedby'), 'g-quota-label');
         assert.equal(quota.getAttribute('aria-valuemin'), '0');
         assert.equal(quota.getAttribute('aria-valuemax'), '100');
@@ -538,18 +538,18 @@ describe('panel shell primitives', () => {
         assert.equal(layout.container.querySelector('#g-big-display').textContent, '10');
         assert.equal(layout.container.querySelector('#g-user-capsule').querySelector('.acct-badge-inline').textContent, 'Ultra');
         assert.equal(layout.container.querySelector('#g-quota-fill').style.background, 'green');
-        assert.equal(layout.container.querySelector('#g-quota-wrap').getAttribute('aria-valuenow'), '12.5');
+        assert.equal(layout.container.querySelector('#g-quota-wrap').getAttribute('aria-valuenow'), '10');
         assert.equal(
             layout.container.querySelector('#g-quota-wrap').getAttribute('aria-valuetext'),
-            '10 msgs (12.5 weighted) / 100'
+            'Local goal 10 / 100'
         );
         counter.getWeightedQuota = () => Number.NaN;
         presenter.reset();
         presenter.update();
-        assert.equal(layout.container.querySelector('#g-quota-wrap').getAttribute('aria-valuenow'), '0');
+        assert.equal(layout.container.querySelector('#g-quota-wrap').getAttribute('aria-valuenow'), '10');
         assert.equal(
             layout.container.querySelector('#g-quota-wrap').getAttribute('aria-valuetext'),
-            '10 msgs (0 weighted) / 100'
+            'Local goal 10 / 100'
         );
         counter.getWeightedQuota = () => 12.5;
         counter.lastDisplayedVal = 5;
@@ -925,11 +925,12 @@ describe('support dialogs', () => {
                 total: 100,
                 totalChatsCreated: 5,
                 dailyCounts: {
-                    '2026-07-31': { messages: 10, byModel: { flash: 2, thinking: 1, pro: 1 } }
+                    '2026-07-31': { messages: 10, byModel: { flash: 2, thinking: 1, pro: 1, helium: 0, neon: 2 } },
+                    '2026-07-30': { messages: 2, byModel: { flash: 1, helium: 1, carbon: 0 } }
                 }
             },
             MODEL_CONFIG: {
-                flash: { color: 'green', multiplier: 1 },
+                flash: { label: 'Flash', color: 'green', multiplier: 1 },
                 thinking: { color: 'orange', multiplier: 2 },
                 pro: { color: 'red', multiplier: 3 }
             },

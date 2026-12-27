@@ -54,7 +54,7 @@ export class DefaultModelPreferenceController {
         this.waitFor = waitFor;
         this.logger = normalizeLogger(logger);
         this.pollIntervalMs = pollIntervalMs;
-        this.preferredModel = 'pro';
+        this.preferredModel = 'inherit';
         this.active = false;
         this._generation = 0;
         this._route = '';
@@ -145,7 +145,9 @@ export class DefaultModelPreferenceController {
     }
 
     refreshIndicator() {
-        if (!this.active || getAdapterCapabilityStatus(this.adapter, 'model-picker') === 'unavailable') {
+        if (!this.active || this.preferredModel === 'inherit' ||
+            this.adapter.verifySelection?.(this.preferredModel) === false ||
+            getAdapterCapabilityStatus(this.adapter, 'model-picker') === 'unavailable') {
             this.removeIndicator();
             return false;
         }
@@ -180,9 +182,12 @@ export class DefaultModelPreferenceController {
     }
 
     renderSettings(container) {
+        const current = this.adapter.detectModelKey?.();
+        const modern = ['auto', 'helium', 'neon', 'carbon'].includes(current);
         return this.surface.renderModelPreference(container, {
             value: this.preferredModel,
-            options: DEFAULT_MODEL_KEYS.slice(),
+            options: DEFAULT_MODEL_KEYS.filter(key => !modern || key === this.preferredModel ||
+                !['flash','thinking','pro'].includes(key)),
             onChange: model => this.setPreferredModel(model)
         });
     }
@@ -191,6 +196,7 @@ export class DefaultModelPreferenceController {
         if (!this.active) return Promise.resolve(Object.freeze({ status: 'inactive' }));
         if (!this.adapter.isNewChatUrl()) return Promise.resolve(Object.freeze({ status: 'not-new-chat' }));
         const model = this.preferredModel;
+        if (model === 'inherit') return Promise.resolve(Object.freeze({ status: 'unchanged' }));
         const operationKey = `${this.adapter.getCurrentUrl()}|${model}`;
         if (operationKey === this._lastAppliedKey) {
             return Promise.resolve(Object.freeze({ status: 'already-applied', model }));
@@ -199,10 +205,12 @@ export class DefaultModelPreferenceController {
         const generation = this._generation;
         const operation = this.switcher.apply({
             model,
-            isCurrent: () => this.active && generation === this._generation
+            isCurrent: () => this.active && generation === this._generation && this.adapter.isNewChatUrl()
+                && this.preferredModel === model && this.adapter.getCurrentUrl() + '|' + model === operationKey
         }).then(result => {
             if (result.status === 'applied' || result.status === 'already-selected') {
                 this._lastAppliedKey = operationKey;
+                this.refreshIndicator();
             }
             return result;
         });

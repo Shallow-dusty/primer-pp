@@ -62,20 +62,25 @@ export const legacyCounterActivity = Object.freeze({
     _pollForChat(identity, occurredAt) {
         this._clearCidPoller();
         let attempts = 0;
+        // An active generation can outlive the temporary /app page and its DOM.
+        // Reject navigation into an existing chat, even if Gemini rebuilt the
+        // editor and all its turn nodes while waiting for the first response.
+        const existing = this._deps.adapter.getKnownChatIds?.();
         this._cidPoller = this._deps.timers.setInterval(() => {
             attempts += 1;
-            if (identity !== this._activeIdentity) {
+            const chatId = this._deps.core.getChatId();
+            if (identity !== this._activeIdentity || (chatId && existing?.has(chatId)) ||
+                (!chatId && this._deps.adapter.isNewChatUrl?.() === false)) {
                 this._clearCidPoller();
                 return;
             }
-            const chatId = this._deps.core.getChatId();
             if (chatId) {
                 this._recordResolvedChat(this._activeRecord(), chatId, occurredAt);
                 this._clearCidPoller();
                 this._syncPublicState();
                 this._emitChange('chat');
                 this._debouncedSave();
-            } else if (attempts >= 20) {
+            } else if (attempts >= (existing ? 360 : 20)) {
                 this._clearCidPoller();
                 this._debouncedSave();
             }

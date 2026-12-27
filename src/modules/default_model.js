@@ -16,12 +16,12 @@ const DEFAULT_MODEL_ONBOARDING = Object.freeze({
     zh: Object.freeze({
         rant: '为不同工作流保留一个明确的新对话首选模型，避免每次开始时重复调整。',
         features: '在 Gemini 当前模型选择器可用时，为新对话应用首选模型，并在选择器旁显示状态。',
-        guide: '1. 在设置中选择 Fast、Thinking 或 Pro\n2. 新建对话时自动应用\n3. 无法确认模型选择器时安全跳过，不影响 Gemini'
+        guide: '1. 在设置中选择首选模型\n2. 仅对空白普通新对话生效\n3. 当前账号没有该选项时保留原选择'
     }),
     en: Object.freeze({
         rant: 'Keep an explicit preferred model for new chats so each workflow starts consistently.',
         features: 'Applies the preference when Gemini exposes a supported model picker and shows a status beside it.',
-        guide: '1. Choose Fast, Thinking, or Pro in Settings\n2. Start a new chat\n3. If the picker cannot be confirmed, Primer++ safely leaves Gemini unchanged'
+        guide: '1. Select a preferred model\n2. Open a blank Chat\n3. Unavailable choices leave Gemini unchanged'
     })
 });
 
@@ -33,7 +33,9 @@ export function createDefaultModelAdapter({
     return Object.freeze({
         getCapabilityProbeReport: () => adapter.getCapabilityProbeReport(),
         getCurrentUrl,
-        isNewChatUrl: () => adapter.isNewChatUrl(),
+        isNewChatUrl: () => adapter.isNewChatUrl() && !adapter.getActiveToolMode?.().active
+            && !adapter.getInputEditor?.()?.textContent?.trim(),
+        verifySelection: key => adapter.detectModelKey() === key,
         getModelSwitch: () => adapter.getModelSwitch(),
         detectModelKey: () => adapter.detectModelKey(),
         getModelMenuOptions: () => adapter.getModelMenuOptions()
@@ -57,7 +59,7 @@ export function createDefaultModelController({
     const persistence = repository || createLegacyPreferenceRepository({
         key: LEGACY_PREFERENCE_KEYS.DEFAULT_MODEL,
         storage: storage || createGlobalGmPreferencesStorage(globalObject),
-        defaultValue: 'pro',
+        defaultValue: 'inherit',
         normalize: normalizePreferredModel,
         onReadError: error => logger?.warn?.('Default model preference read failed', { error: String(error) })
     });

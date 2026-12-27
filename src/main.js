@@ -190,6 +190,7 @@ const composition = createPrimerComposition({
     onReady(scope) {
         onDOMStructureChange();
         startProgressiveDisclosure(scope);
+        scope.defer(CounterModule.subscribe(({ reason }) => PanelUI.refreshCounter(reason)), 'Counter display');
         watchDesktopSurface(scope, GeminiAdapter, watcherWiring, PanelUI, PANEL_ID);
     }
 });

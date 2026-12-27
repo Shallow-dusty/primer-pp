@@ -88,21 +88,19 @@ export function createPanelPresenter(options = {}) {
 
     function renderModelBreakdown(pane) {
         const byModel = counter.getTodayByModel();
-        if (!byModel.flash && !byModel.thinking && !byModel.pro) return;
+        const active = Object.entries(byModel).filter(([, count]) => count > 0);
+        if (!active.length) return;
         const row = documentRef.createElement('div');
         row.className = 'detail-row model-breakdown';
-        row.style.cssText = 'display:flex;gap:10px;font-size:10px;padding:4px 8px;color:var(--text-sub);';
-        for (const model of [
-            { key: 'flash', color: quotaColors.safe },
-            { key: 'thinking', color: quotaColors.warn },
-            { key: 'pro', color: quotaColors.danger }
-        ]) {
+        row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;font-size:11px;padding:4px 8px;color:var(--text-sub);';
+        for (const [key, value] of active) {
+            const model = counter.MODEL_CONFIG[key];
             const item = documentRef.createElement('span');
             item.style.cssText = 'display:flex;align-items:center;gap:3px;';
             const dot = documentRef.createElement('span');
-            dot.style.cssText = `width:6px;height:6px;border-radius:50%;background:${model.color};display:inline-block;`;
+            dot.style.cssText = `width:6px;height:6px;border-radius:50%;background:${model?.color || 'currentColor'};display:inline-block;`;
             const count = documentRef.createElement('span');
-            count.textContent = byModel[model.key] || 0;
+            count.textContent = `${model?.label || key} ${value}`;
             item.append(dot, count);
             row.appendChild(item);
         }
@@ -209,7 +207,6 @@ export function createPanelPresenter(options = {}) {
 
     function computeView(user, inspecting) {
         const isMe = inspecting === user;
-        const quotaWindow = formatQuotaWindow(counter.getQuotaWindowState());
         let value = 0;
         let sub = '';
         let button = t('重置', 'Reset');
@@ -318,13 +315,10 @@ export function createPanelPresenter(options = {}) {
             previous.sub = view.sub;
         }
         const used = counter.getTodayMessages();
-        const weighted = counter.getWeightedQuota();
-        const normalizedWeighted = Number.isFinite(weighted) ? Math.max(weighted, 0) : 0;
-        const rawQuotaPct = counter.quotaLimit > 0 ? (normalizedWeighted / counter.quotaLimit) * 100 : 0;
+        const rawQuotaPct = counter.quotaLimit > 0 ? (used / counter.quotaLimit) * 100 : 0;
         const quotaPct = Math.min(rawQuotaPct, 100);
         const quotaColor = quotaPct < 60 ? quotaColors.safe : quotaPct < 85 ? quotaColors.warn : quotaColors.danger;
-        const weightedText = normalizedWeighted % 1 === 0 ? String(normalizedWeighted) : normalizedWeighted.toFixed(1);
-        const quotaText = `${used} msgs (${weightedText} weighted) / ${counter.quotaLimit}`;
+        const quotaText = t(`本机目标 ${used} / ${counter.quotaLimit}`, `Local goal ${used} / ${counter.quotaLimit}`);
         if (elements.quotaWrap) {
             elements.quotaWrap.setAttribute('aria-valuenow', String(quotaPct));
             elements.quotaWrap.setAttribute('aria-valuetext', quotaText);

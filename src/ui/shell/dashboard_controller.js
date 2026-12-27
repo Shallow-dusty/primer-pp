@@ -245,15 +245,15 @@ export function openDashboardController(options = {}) {
     content.appendChild(hmContainer);
 
     // Model Distribution Chart
-    const allByModel = { flash: 0, thinking: 0, pro: 0 };
+    const allByModel = Object.create(null);
     Object.values(cm.state.dailyCounts).forEach(entry => {
         if (entry.byModel) {
-            allByModel.flash += entry.byModel.flash || 0;
-            allByModel.thinking += entry.byModel.thinking || 0;
-            allByModel.pro += entry.byModel.pro || 0;
+            for (const [key, count] of Object.entries(entry.byModel)) {
+                allByModel[key] = (allByModel[key] || 0) + count;
+            }
         }
     });
-    const modelTotal = allByModel.flash + allByModel.thinking + allByModel.pro;
+    const modelTotal = Object.values(allByModel).reduce((a, b) => a + b, 0);
 
     let modelTitleSpan = null;
     let weightedRow = null;
@@ -269,37 +269,32 @@ export function openDashboardController(options = {}) {
         modelTitle.appendChild(modelTitleSpan);
         modelContainer.appendChild(modelTitle);
 
-        const modelColors = { flash: counter.MODEL_CONFIG.flash.color, thinking: counter.MODEL_CONFIG.thinking.color, pro: counter.MODEL_CONFIG.pro.color };
-        const models = [
-            { key: 'flash', label: '3 Flash', count: allByModel.flash },
-            { key: 'thinking', label: '3 Flash Thinking', count: allByModel.thinking },
-            { key: 'pro', label: '3 Pro', count: allByModel.pro }
-        ];
-
-        models.forEach(m => {
-            const pct = (m.count / modelTotal * 100).toFixed(1);
+        for (const [key, count] of Object.entries(allByModel)) {
+            if (!count) continue;
+            const model = counter.MODEL_CONFIG[key];
+            const pct = (count / modelTotal * 100).toFixed(1);
             const barRow = documentRef.createElement('div');
             barRow.style.cssText = 'display: flex; align-items: center; gap: 8px; margin-bottom: 8px;';
 
             const labelEl = documentRef.createElement('div');
             labelEl.style.cssText = 'font-size: 11px; color: var(--text-sub); width: 110px; flex-shrink: 0;';
-            labelEl.textContent = m.label;
+            labelEl.textContent = model?.label || key;
 
             const barBg = documentRef.createElement('div');
             barBg.style.cssText = 'flex: 1; height: 16px; background: var(--btn-bg, rgba(255,255,255,0.05)); border-radius: 4px; overflow: hidden;';
             const barFill = documentRef.createElement('div');
-            barFill.style.cssText = `height: 100%; width: ${pct}%; background: ${modelColors[m.key]}; border-radius: 4px; transition: width 0.4s;`;
+            barFill.style.cssText = `height: 100%; width: ${pct}%; background: ${model?.color || 'currentColor'}; border-radius: 4px; transition: width 0.4s;`;
             barBg.appendChild(barFill);
 
             const valEl = documentRef.createElement('div');
             valEl.style.cssText = 'font-size: 11px; color: var(--text-main); width: 70px; text-align: right; flex-shrink: 0; font-family: monospace;';
-            valEl.textContent = `${m.count} (${pct}%)`;
+            valEl.textContent = `${count} (${pct}%)`;
 
             barRow.appendChild(labelEl);
             barRow.appendChild(barBg);
             barRow.appendChild(valEl);
             modelContainer.appendChild(barRow);
-        });
+        }
 
         // Weighted summary
         const weightedTotal = Object.keys(allByModel).reduce((sum, k) => sum + (allByModel[k] || 0) * (counter.MODEL_CONFIG[k]?.multiplier ?? 1), 0);

@@ -71,7 +71,7 @@ export function createPanelLayout(options = {}) {
     quotaWrap.id = 'g-quota-wrap';
     quotaWrap.className = 'quota-bar-wrap';
     quotaWrap.setAttribute('role', 'progressbar');
-    quotaWrap.setAttribute('aria-label', translate('今日配额使用率', 'Daily quota usage'));
+    quotaWrap.setAttribute('aria-label', translate('本机每日消息目标', 'Local daily message goal'));
     quotaWrap.setAttribute('aria-describedby', 'g-quota-label');
     quotaWrap.setAttribute('aria-valuemin', '0');
     quotaWrap.setAttribute('aria-valuemax', '100');

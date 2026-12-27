@@ -95,7 +95,7 @@ export function createProductionPortableArchive({
         defaultModel: {
             load: () => registry.isEnabled(defaultModel.id)
                 ? defaultModel.capability.get()
-                : normalizePreferredModel(storage.get(defaultModel.STORAGE_KEY, 'pro')),
+                : normalizePreferredModel(storage.get(defaultModel.STORAGE_KEY, 'inherit')),
             save: value => defaultModel.capability.set(value)
         },
         uiTweaks: {

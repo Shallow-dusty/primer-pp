@@ -40,7 +40,8 @@ export function mergeGuestCounterState(targetState, guestState) {
         current.chats = numeric(current.chats) + numeric(counts.chats);
         if (counts.byModel && typeof counts.byModel === 'object') {
             current.byModel = objectRecord(current.byModel);
-            for (const model of ['flash', 'thinking', 'pro']) {
+            for (const model of ['flash', 'thinking', 'pro', 'auto', 'helium', 'neon', 'carbon', 'unknown']) {
+                if (!(model in counts.byModel) && !(model in current.byModel)) continue;
                 current.byModel[model] = numeric(current.byModel[model]) + numeric(counts.byModel[model]);
             }
         }

@@ -7,6 +7,7 @@ import {
     getInsightsDailySeries
 } from './index.js';
 import { DEFAULT_MODEL_COUNTS } from './legacy_counter_state.js';
+import models from '../../../lib/model_config.js';
 
 export const legacyCounterMetrics = Object.freeze({
     ensureTodayEntry() {
@@ -73,9 +74,9 @@ export const legacyCounterMetrics = Object.freeze({
 
     getModelBadge() {
         const key = this.detectModel();
-        const current = {auto:'Auto', helium:'Helium', neon:'Neon', carbon:'Carbon'}[key];
-        const level = current && key !== 'auto' && this._deps.adapter.readThinkingLevel();
-        return this.MODEL_CONFIG[key] || { label: current ? current + (level ? ' · ' + level : '') : '—', color:'#31598c' };
+        const model = models.MODEL_CONFIG[key] || models.MODEL_CONFIG.unknown;
+        const level = ['helium', 'neon', 'carbon'].includes(key) && this._deps.adapter.readThinkingLevel();
+        return level ? { ...model, label: model.label + ' · ' + level } : model;
     },
 
     detectAccountType() {

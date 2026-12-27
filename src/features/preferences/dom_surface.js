@@ -150,7 +150,8 @@ export function createDomPreferencesSurface({
             for (const model of options) {
                 const option = document.createElement('option');
                 option.value = model;
-                option.textContent = model === 'flash' ? 'Fast (Flash)' : model === 'thinking' ? 'Thinking' : 'Pro';
+                option.textContent = model === 'inherit' ? translate('跟随 Gemini', 'Follow Gemini')
+                    : model === 'flash' ? 'Fast (Flash)' : model[0].toUpperCase() + model.slice(1);
                 option.selected = model === value;
                 select.appendChild(option);
             }

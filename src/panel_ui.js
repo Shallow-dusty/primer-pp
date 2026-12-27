@@ -308,6 +308,12 @@ export const PanelUI = {
     update() {
         return this._getPresenter().update();
     },
+    refreshCounter(reason) {
+        this.update();
+        if (this._activeTab === 'stats' && ['message', 'chat', 'external'].includes(reason)) {
+            this.renderDetailsPane();
+        }
+    },
 
     toggleDetails() {
         const cm = this._requireShellPort('counter');

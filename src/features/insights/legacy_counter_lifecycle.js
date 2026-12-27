@@ -58,7 +58,11 @@ export const legacyCounterLifecycle = Object.freeze({
         this._boundKeyHandler = event => {
             if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.originalEvent?.isComposing) return;
             if (this._deps.adapter.isInsideInputEditor(this._deps.document.activeElement)) {
-                this._deps.timers.setTimeout(() => this.attemptIncrement(), 50);
+                const editor = this._deps.adapter.getInputEditor?.();
+                if (editor && (editor !== this._deps.document.activeElement || !editor.textContent?.trim() && !editor.value?.trim())) return;
+                this._deps.timers.setTimeout(() => {
+                    if (!event.defaultPrevented && !editor?.textContent?.trim() && !editor?.value?.trim()) this.attemptIncrement();
+                }, 50);
             }
         };
         this._boundClickHandler = event => {

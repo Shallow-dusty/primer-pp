@@ -633,6 +633,60 @@ describe('Counter Insights adapter', () => {
         assert.equal(harness.document.listeners.get('click').size, 0);
     });
 
+    it('counts a delayed first chat, excludes another existing chat, and cancels on native navigation', async () => {
+        const h = createHarness({chatId:null});
+        h.adapter.getKnownChatIds = () => new Set(['existing']);
+        h.adapter.isNewChatUrl = () => true;
+        await CounterModule.init();
+        assert.equal(CounterModule.attemptIncrement(), true);
+        const watch = CounterModule._cidPoller;
+        h.timers.tickInterval(watch, 160);
+        assert.equal(CounterModule._cidPoller, watch);
+        h.runtime.chatId = 'new-chat';
+        h.timers.tickInterval(watch);
+        assert.equal(CounterModule.state.chats['new-chat'], 1);
+        for (const id of ['existing', null]) {
+            h.runtime.chatId = null;
+            h.runtime.now += 3000;
+            CounterModule.attemptIncrement();
+            h.runtime.chatId = id;
+            h.adapter.isNewChatUrl = () => false;
+            h.timers.tickInterval(CounterModule._cidPoller);
+            assert.equal(CounterModule._cidPoller, null);
+            assert.equal(CounterModule.state.chats.existing, undefined);
+        }
+        await CounterModule.destroy();
+    });
+
+    it('counts Enter only in the host editor after a non-empty draft clears', async () => {
+        const h = createHarness();
+        const editor = { isEditor:true, textContent:'', value:'' };
+        h.adapter.getInputEditor = () => editor;
+        await CounterModule.init();
+        const enter = options => h.document.dispatch('keydown', {key:'Enter',...options});
+        h.document.activeElement = {isEditor:true};
+        enter();
+        h.document.activeElement = editor;
+        enter();
+        assert.equal(h.timers.timeouts.size, 0);
+        const start = CounterModule.state.total;
+        const trigger = (field, options, clear) => {
+            editor[field] = 'test';
+            enter(options);
+            const timer = [...h.timers.timeouts.keys()].at(-1);
+            if (clear) editor[field] = '';
+            h.timers.runTimeout(timer);
+            editor[field] = '';
+        };
+        trigger('textContent',{},false);
+        trigger('value',{},false);
+        trigger('textContent',{defaultPrevented:true},true);
+        assert.equal(CounterModule.state.total, start);
+        trigger('value',{},true);
+        assert.equal(CounterModule.state.total, start + 1);
+        await CounterModule.destroy();
+    });
+
     it('times out missing chats and cancels stale pollers when the active generation changes', async () => {
         const harness = createHarness({ chatId: null });
         await CounterModule.init();

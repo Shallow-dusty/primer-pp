@@ -267,6 +267,10 @@ describe('PanelUI injected shell ports', () => {
             PanelUI.openSettingsModal = () => calls.push('settings');
             PanelUI.renderDetailsPane = () => calls.push('details');
             try {
+                PanelUI.refreshCounter('message');
+                PanelUI.refreshCounter('save');
+                assert.deepEqual(calls, ['details']);
+                calls.length = 0;
                 const presenter = PanelUI._getPresenter();
                 const stats = document.createElement('div');
                 presenter.renderStats(stats);

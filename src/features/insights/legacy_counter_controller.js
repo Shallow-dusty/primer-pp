@@ -1,4 +1,5 @@
 import { TIMINGS } from '../../constants.js';
+import models from '../../../lib/model_config.js';
 import {
     INSIGHTS_EVENT_KIND,
     INSIGHTS_SEMANTICS,
@@ -20,11 +21,7 @@ export const LegacyCounterController = {
     icon: '\uD83D\uDCCA',
     defaultEnabled: true,
     COOLDOWN: TIMINGS.COUNTER_COOLDOWN,
-    MODEL_CONFIG: {
-        flash: { label: '3 Flash', multiplier: 0, color: '#34a853' },
-        thinking: { label: '3 Flash Thinking', multiplier: 0.33, color: '#fbbc04' },
-        pro: { label: '3 Pro', multiplier: 1, color: '#ea4335' }
-    },
+    MODEL_CONFIG: models.MODEL_CONFIG,
 
     get name() { return this._deps.translate('本地洞察', 'Local Insights'); },
     get description() {

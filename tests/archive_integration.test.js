@@ -2275,6 +2275,11 @@ describe('Archive and export DOM view', () => {
             harness.view.injectNativeUI();
             assert.equal(parent.style.position, '');
             assert.ok(document.getElementById('gc-export-native'));
+            const nextParent = document.createElement('div');
+            document.body.appendChild(nextParent);
+            nextParent.appendChild(header);
+            harness.view.injectNativeUI();
+            assert.equal(document.getElementById('gc-export-native').parentElement, nextParent);
             harness.view.removeNativeUI();
             harness.view.removeNativeUI();
             assert.equal(document.getElementById('gc-export-native'), null);

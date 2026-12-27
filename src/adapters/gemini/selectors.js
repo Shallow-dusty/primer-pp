@@ -56,6 +56,7 @@ export const SELECTORS = Object.freeze({
 
     CHAT_HEADER_MORE_BTN: Object.freeze([
         'button[data-test-id="conversation-actions-menu-button"]',
+        'conversation-actions-icon button[aria-haspopup]',
         'button[aria-label*="Open menu for conversation actions" i]'
     ]),
     CHAT_HEADER_TITLE: Object.freeze([
@@ -117,6 +118,6 @@ export const SELECTORS = Object.freeze({
     MUTATION_ATTRIBUTE_FILTER: Object.freeze(['aria-label', 'alt', 'class', 'data-test-id', 'aria-checked', 'aria-pressed', 'aria-disabled']),
     SIDEBAR_MUTATION_ROOT: 'nav[aria-label="Side Navigation"], bard-sidenav, bard-sidenav-container, .sidenav-with-history-container, nav[role="navigation"]',
     INPUT_MUTATION_ROOT: '[data-test-id="textarea-wrapper"], [data-test-id="textarea-inner"], input-area-v2, .input-area-container, input-container',
-    HEADER_MUTATION_ROOT: 'gem-icon-button, [data-test-id="conversation-actions-menu-button"], [data-test-id="conversation-title"], .conversation-title-container',
+    HEADER_MUTATION_ROOT: 'top-bar-actions, conversation-actions-icon, gem-icon-button, [data-test-id="conversation-actions-menu-button"], [data-test-id="conversation-title"], .conversation-title-container',
     MODEL_MUTATION_TARGET_MATCH: '[data-test-id="bard-mode-switcher"], [data-test-id="bard-mode-menu-button"], button.input-area-switch, button[aria-label="Open mode picker"], gem-menu-item'
 });

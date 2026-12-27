@@ -581,14 +581,13 @@ describe('dashboard and presenter residual behavior', () => {
         document.body.appendChild(layout);
         let current = 'me@example.com';
         let inspecting = 'other@example.com';
-        let weighted = 0.5;
+        let messages = 0;
         let chatId = null;
         const counter = {
             state: { viewMode: 'today', resetStep: 0, chats: {}, total: 0, totalChatsCreated: 0 },
             accountType: '', currentModel: 'missing', MODEL_CONFIG: {}, quotaLimit: 0,
             lastDisplayedVal: -1,
-            getTodayMessages: () => 0,
-            getWeightedQuota: () => weighted,
+            getTodayMessages: () => messages,
             getQuotaWindowState: () => ({ windowLabel: 'Daily', remainingLabel: 'now' }),
             getTodayByModel: () => ({ flash: 1 }),
             loadDataForUser() {}
@@ -614,7 +613,7 @@ describe('dashboard and presenter residual behavior', () => {
         assert.match(document.getElementById('g-sub-info').textContent, /Today \(other\)/);
         const pane = document.createElement('div');
         presenter.renderStats(pane);
-        assert.equal(pane.querySelector('.model-breakdown').textContent.includes('0'), true);
+        assert.match(pane.querySelector('.model-breakdown').textContent, /flash 1/);
 
         inspecting = 'me@example.com';
         chatId = 'missing-chat';
@@ -622,7 +621,7 @@ describe('dashboard and presenter residual behavior', () => {
         counter.accountType = 'pro';
         counter.currentModel = 'pro';
         counter.MODEL_CONFIG.pro = { label: 'Pro', color: 'red' };
-        weighted = 70;
+        messages = 70;
         counter.quotaLimit = 100;
         presenter.reset();
         presenter.update();
@@ -644,7 +643,7 @@ describe('dashboard and presenter residual behavior', () => {
 
         inspecting = 'guest';
         counter.state.viewMode = 'total';
-        weighted = 90;
+        messages = 90;
         presenter.reset();
         presenter.update();
         assert.match(document.getElementById('g-user-capsule').textContent, /Guest/);
