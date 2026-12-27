@@ -94,7 +94,8 @@ export class UiComposerPreference {
         this._keydownCleanup = null;
         if (!enabled || getAdapterCapabilityStatus(this.adapter, 'composer') === 'unavailable') return false;
         this._keydownCleanup = this.surface.listenKeydown(event => {
-            if (event.key !== 'Enter' || !this.adapter.isInsideInputEditor(event.target) || event.isComposing) return;
+            if (event.key !== 'Enter' || event.defaultPrevented || event.isComposing
+                || event.originalEvent?.isComposing || !this.adapter.isInsideInputEditor(event.target)) return;
             if (!event.ctrlKey && !event.metaKey) {
                 event.stopPropagation();
                 event.stopImmediatePropagation();

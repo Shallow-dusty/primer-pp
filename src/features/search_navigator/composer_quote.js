@@ -34,6 +34,7 @@ function directComposerInsert(documentRef, editor, text) {
 }
 
 export function insertComposerText(view, text) {
+    if (view.adapter.getActiveToolMode?.()?.active) return false;
     if (ownFunction(view.adapter, 'insertComposerText')) {
         return view.adapter.insertComposerText(text, {
             source: 'search-navigator',

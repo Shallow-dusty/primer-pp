@@ -97,7 +97,12 @@ export const composerMethods = Object.freeze({
     },
 
     isInsideInputEditor(target) {
-        return Boolean(closestAny(target, SELECTORS.INPUT_EDITOR_TARGET.split(', ')));
+        const editor = this.getInputEditor();
+        return Boolean(editor && target && (editor === target || editor.contains?.(target)));
+    },
+
+    isResponsePending() {
+        return Boolean(document.querySelector('input-area-v2')?.querySelector(SELECTORS.STOP_RESPONSE));
     },
 
     isSendButtonElement(button) {
@@ -110,6 +115,7 @@ export const composerMethods = Object.freeze({
 
     getClosestSendButton(target) {
         const button = closestAny(target, 'button');
+        if (document.querySelector('input-area-v2') && button !== this.getSendButton()) return null;
         return this.isSendButtonElement(button) ? button : null;
     },
 

@@ -256,6 +256,7 @@ beforeEach(async () => {
     };
     GeminiAdapter.isInsideChatContent = () => true;
     GeminiAdapter.getInputEditor = () => null;
+    GeminiAdapter.getActiveToolMode = () => ({ active: false });
     GeminiAdapter.getMessageLocatorForNode = () => null;
     GeminiAdapter.getCurrentConversationMessages = () => [];
     GeminiAdapter.openMessageLocator = () => false;
@@ -717,6 +718,10 @@ describe('Annotations panel integration and accessible interaction', () => {
         editor.selectionStart = 7;
         editor.selectionEnd = 12;
         GeminiAdapter.getInputEditor = () => editor;
+        GeminiAdapter.getActiveToolMode = () => ({ active: true, label: 'Task' });
+        assert.equal(ChatNotesModule._insertTextIntoEditor('blocked'), false);
+        assert.equal(editor.value, 'before after');
+        GeminiAdapter.getActiveToolMode = () => ({ active: false });
         ChatNotesModule._insertContextReference(annotation);
         assert.match(editor.value, /before \[Gemini chat reference\]/);
 

@@ -106,19 +106,28 @@ export function createLegacyQueueDelivery({ adapter, environment }) {
     for (const method of ['getActiveToolMode', 'getInputEditor', 'getSendButton', 'isSendButtonElement']) {
         if (typeof adapter[method] !== 'function') throw new TypeError(`Message Queue adapter.${method} must be a function`);
     }
+    function composerBlock(editor) {
+        if (adapter.isResponsePending?.()) return 'Queue paused while Gemini is responding';
+        if (readEditorText(editor)) return 'Queue paused to preserve your draft';
+        return '';
+    }
     return Object.freeze({
         inspect() {
             const mode = adapter.getActiveToolMode() || {};
+            const editor = adapter.getInputEditor();
             return {
                 toolModeActive: mode.active === true,
                 toolModeLabel: mode.label,
-                editorReady: !!adapter.getInputEditor()
+                editorReady: Boolean(editor),
+                composerBlock: composerBlock(editor)
             };
         },
         stage(text) {
-            if (adapter.getActiveToolMode()?.active) return {ok:false, reason:'Queue paused outside Chat'};
+            if (adapter.getActiveToolMode()?.active) return { ok: false, reason: 'Queue paused outside Chat' };
             const editor = adapter.getInputEditor();
             if (!editor) return { ok: false, reason: 'Input editor unavailable' };
+            const block = composerBlock(editor);
+            if (block) return { ok: false, reason: block };
             insertLegacyEditorText(environment, editor, text);
             const stagedText = readEditorText(editor);
             if (stagedText !== String(text ?? '').trim()) {
@@ -131,7 +140,9 @@ export function createLegacyQueueDelivery({ adapter, environment }) {
             };
         },
         verifyStage(baseline) {
-            if (adapter.getActiveToolMode()?.active) return {ok:false, reason:'Composer mode changed'};
+            if (adapter.getActiveToolMode()?.active || adapter.isResponsePending?.()) {
+                return { ok: false, reason: 'Composer mode changed' };
+            }
             if (!baseline || typeof baseline !== 'object' || !baseline.editor) {
                 return { ok: false, reason: 'Queue send cancelled: composer baseline unavailable' };
             }
@@ -148,7 +159,8 @@ export function createLegacyQueueDelivery({ adapter, environment }) {
             const button = adapter.getSendButton();
             if (!adapter.isSendButtonElement(button)) return null;
             return () => {
-                if (adapter.getActiveToolMode()?.active || adapter.getSendButton() !== button || !adapter.isSendButtonElement(button)) return false;
+                if (adapter.getActiveToolMode()?.active || adapter.isResponsePending?.()
+                    || adapter.getSendButton() !== button || !adapter.isSendButtonElement(button)) return false;
                 button.click();
             };
         },

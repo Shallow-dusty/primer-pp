@@ -30,10 +30,11 @@ const UI_TWEAKS_ONBOARDING = Object.freeze({
 export function createUiTweaksAdapter(adapter = GeminiAdapter) {
     return Object.freeze({
         getCapabilityProbeReport: () => adapter.getCapabilityProbeReport(),
-        getInputArea: () => adapter.desktopControls?.().area || adapter.getInputArea(),
+        getInputArea: () => adapter.getActiveToolMode?.()?.active
+            ? null : adapter.desktopControls?.().area || adapter.getInputArea(),
         getInputEditor: () => adapter.getInputEditor(),
         getSendButton: () => adapter.getSendButton(),
-        isInsideInputEditor: target => adapter.isInsideInputEditor(target),
+        isInsideInputEditor: target => adapter.isInsideInputEditor(target) && !adapter.getActiveToolMode?.()?.active,
         getChatTitleText: () => adapter.getChatTitleText(),
         isInsideMainChatArea: target => adapter.isInsideMainChatArea(target),
         getSidebar: () => adapter.getSidebar(),

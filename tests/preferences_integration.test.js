@@ -1108,6 +1108,11 @@ describe('UI preference capabilities and controller', () => {
         surface.state.keyHandler(keyboardEvent());
         adapter.state.insideEditor = true;
         surface.state.keyHandler(keyboardEvent({ isComposing: true }));
+        for (const flags of [{ originalEvent: { isComposing: true } }, { defaultPrevented: true }]) {
+            const composing = keyboardEvent({ ctrlKey: true, ...flags });
+            surface.state.keyHandler(composing);
+            assert.deepEqual(composing.calls, []);
+        }
         const plain = keyboardEvent();
         surface.state.keyHandler(plain);
         assert.deepEqual(plain.calls, ['stopPropagation', 'stopImmediatePropagation']);

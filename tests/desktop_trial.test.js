@@ -254,6 +254,49 @@ describe('Gemini desktop integration', () => {
         assert.equal(adapter.desktopControls().bounds, undefined);
     });
 
+    it('leaves other text fields, send controls and non-Chat drafts alone', async () => {
+        const { createUiTweaksAdapter } = await import('../src/modules/ui_tweaks.js');
+        const { insertComposerText } = await import('../src/features/search_navigator/composer_quote.js');
+        const { createCurrentChatExportController } = await import('../src/features/portable_archive/current_chat_export_controller.js');
+        const nodes = mount({draft:true});
+        const port = createUiTweaksAdapter(adapter);
+        const notes = appendFixtureNode(document, {key:'notes', tag:'textarea'}, 'main');
+        const otherSend = appendFixtureNode(document, {key:'unrelated', tag:'button', attrs:{'aria-label':'Send'}}, 'main');
+        const editor = nodes.get('editor');
+        assert.equal(port.isInsideInputEditor(notes), false);
+        assert.equal(port.isInsideInputEditor(editor), true);
+        const line = appendFixtureNode(document, {key:'line',tag:'p'}, 'editor');
+        editor.contains = node => node === line;
+        assert.equal(port.isInsideInputEditor(line), true);
+        assert.equal(adapter.getClosestSendButton(otherSend), null);
+        assert.equal(adapter.getClosestSendButton(nodes.get('send')), nodes.get('send'));
+        const task = mount({page:'task', draft:true});
+        assert.equal(port.isInsideInputEditor(task.get('editor')), false);
+        assert.equal(port.getInputArea(), null);
+        assert.equal(insertComposerText({adapter}, 'packet'), false);
+        const archive = createCurrentChatExportController({usage:{getGeminiAdapter: () => adapter}});
+        assert.equal(archive.insertTextIntoEditor('archive'), false);
+        assert.equal(task.get('editor').textContent, 'x');
+    });
+
+    it('pauses before staging over a draft or sending during generation', () => {
+        const { evaluateQueueSafety } = require('../lib/message_queue_tools.js');
+        const nodes = mount({draft:true});
+        const queue = delivery({adapter, environment:{}});
+        assert.match(evaluateQueueSafety(queue.inspect()).reason, /draft/);
+        const editor = nodes.get('editor');
+        assert.equal(queue.stage('unsafe').ok, false);
+        assert.equal(editor.textContent, 'x');
+        const commit = queue.prepareCommit();
+        appendFixtureNode(document, {key:'stop', tag:'button',attrs:{'data-test-id':'stop-button'}}, 'area');
+        assert.match(evaluateQueueSafety(queue.inspect()).reason, /responding/);
+        assert.equal(queue.stage('unsafe').ok, false);
+        assert.equal(queue.verifyStage({editor,text:'x'}).ok, false);
+        assert.equal(commit(), false);
+        mount({page:'library'});
+        assert.equal(adapter.isResponsePending(), false);
+    });
+
     it('does not clear drafts, expand recipes or click after Task is selected', () => {
         const nodes = mount({draft:true});
         const queue = delivery({ adapter, environment: {} });

@@ -9,6 +9,8 @@ export const SELECTORS = Object.freeze({
     SIDEBAR_CURRENT_MARKERS: Object.freeze([
         '[data-test-id="new-chat-button"]',
         '[data-test-id="search-chats-button"]',
+        'conversations-list[data-test-id="all-conversations"]',
+        'bard-sidenav a[href="/app"]',
         '[data-test-id="temp-chat-button"]'
     ]),
     SIDEBAR_OVERFLOW: '.overflow-container',
@@ -31,9 +33,9 @@ export const SELECTORS = Object.freeze({
     ]),
     INPUT_EDITOR: 'div.ql-editor[contenteditable="true"]',
     INPUT_EDITOR_BY_ARIA: '[role="textbox"][contenteditable="true"], [role="textbox"][aria-label="Enter a prompt for Gemini"]',
-    INPUT_EDITOR_TARGET: '[data-test-id="textarea-inner"], textarea, div.ql-editor[contenteditable="true"], [role="textbox"], [contenteditable="true"]',
     INPUT_TRAILING_ACTIONS: '.trailing-actions-wrapper',
     TOOL_MODE_CANDIDATE: 'button, [role="button"], [aria-pressed="true"], [data-active="true"]',
+    STOP_RESPONSE: '[data-test-id="stop-button"], gem-icon-button.stop-button, button[aria-label^="Stop response" i], button[aria-label^="Stop generating" i], button[aria-label^="停止"]',
     SEND_BUTTON: Object.freeze([
         'input-area-v2 [data-test-id="send-button-container"] gem-icon-button.send-button button',
         'button[data-test-id="send-button"]',
@@ -56,7 +58,7 @@ export const SELECTORS = Object.freeze({
 
     CHAT_HEADER_MORE_BTN: Object.freeze([
         'button[data-test-id="conversation-actions-menu-button"]',
-        'conversation-actions-icon button[aria-haspopup]',
+        'conversation-actions-icon gem-icon-button button[aria-haspopup]',
         'button[aria-label*="Open menu for conversation actions" i]'
     ]),
     CHAT_HEADER_TITLE: Object.freeze([

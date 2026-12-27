@@ -17,6 +17,10 @@ export function annotationToContextReference(annotation) {
 export function createAnnotationsContextTransfer(host) {
     return Object.freeze({
         insertTextIntoEditor(text) {
+            if (GeminiAdapter.getActiveToolMode().active) {
+                NativeUI.showToast(NativeUI.t('请切换到普通对话后再插入', 'Switch to Chat before inserting text'));
+                return false;
+            }
             const editor = GeminiAdapter.getInputEditor();
             if (!editor) {
                 NativeUI.showToast(NativeUI.t('未找到 Gemini 输入框', 'Gemini input box not found'));

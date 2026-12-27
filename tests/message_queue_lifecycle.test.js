@@ -392,8 +392,13 @@ describe('legacy Message Queue adapters', () => {
             }
         });
         assert.deepEqual(delivery.inspect(), {
-            toolModeActive: false, toolModeLabel: undefined, editorReady: true
+            toolModeActive: false, toolModeLabel: undefined, editorReady: true,
+            composerBlock: 'Queue paused to preserve your draft'
         });
+        assert.equal(delivery.stage('do not replace my draft').ok, false);
+        assert.equal(editor.value, 'textarea text');
+        clearLegacyEditor(environment, editor);
+        assert.equal(delivery.inspect().composerBlock, '');
         mode = { active: true, label: 'Canvas' };
         assert.equal(delivery.inspect().toolModeActive, true);
         assert.equal(delivery.stage('while Canvas is active').ok, false);

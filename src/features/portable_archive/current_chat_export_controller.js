@@ -60,7 +60,12 @@ export function createCurrentChatExportController(options = {}) {
         },
 
         insertTextIntoEditor(text) {
-            const editor = usage.getGeminiAdapter().getInputEditor();
+            const adapter = usage.getGeminiAdapter();
+            if (adapter.getActiveToolMode?.()?.active) {
+                notify(translate('请切换到普通对话后再插入', 'Switch to Chat before inserting text'));
+                return false;
+            }
+            const editor = adapter.getInputEditor();
             if (!editor) {
                 notify(translate('未找到 Gemini 输入框', 'Gemini input box not found'));
                 return false;
