@@ -3,6 +3,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { gzipSync } = require('node:zlib');
 const { buildSync, transformSync } = require('esbuild');
+const { minify_sync } = require('terser');
 
 const DEFAULT_ROOT = path.join(__dirname, '..');
 const USERSCRIPT_FILENAME = 'primer-pp.user.js';
@@ -23,13 +24,13 @@ function readText(fsImpl, file) {
 }
 
 
-// Trial only. Recognize our three CSS template literals in the minified bundle.
-// Return the original if an interpolation cannot be preserved exactly.
+// Compact only explicitly marked style templates. Unsupported expressions
+// stay untouched. Check the normalized styles before restoring identifiers.
 function compactStyles(code, transform = transformSync) {
     const css = (text, minifyWhitespace) => transform(text, {
         loader: 'css', charset: 'utf8', minifyWhitespace, legalComments: 'none', logLevel: 'silent'
     }).code.trim();
-    for (const marker of ['--panel-control-height: 36px;', ':where(\n            .gc-filter-bar', ':host {\n  color: var(--primer-ui-color-text)']) {
+    for (const marker of ['/* primer-css:panel */', '/* primer-css:native */', '/* primer-css:base */']) {
         const at = code.indexOf(marker);
         if (at < 0 || at !== code.lastIndexOf(marker)) continue;
         const start = code.lastIndexOf(String.fromCharCode(96), at);
@@ -38,9 +39,10 @@ function compactStyles(code, transform = transformSync) {
         const raw = code.slice(start + 1, end);
         const refs = [];
         const input = raw.replace(/\$\{[A-Za-z_$][\w$]*\}/g, match => 'PANEL_SENTINEL_' + refs.push(match));
-        if (input.includes('${') || input.includes('\\') || input.length < 3000) continue;
+        if (input.includes('${') || input.includes('\\') || raw.includes('PANEL_SENTINEL_') || raw === marker) continue;
         const output = css(input, true);
         if (css(input, false) !== css(output, false)) throw new Error('CSS normalization mismatch');
+        if (output.includes('`') || output.includes('${') || output.includes('\\')) continue;
         const restored = output.replace(/PANEL_SENTINEL_(\d+)/g, (_, i) => refs[Number(i) - 1]);
         code = code.slice(0, start + 1) + restored + code.slice(end);
     }
@@ -55,7 +57,14 @@ function outputText(result, label, compact = false) {
         throw new Error(`${label} bundle did not produce exactly one output file`);
     }
     const code = Buffer.from(result.outputFiles[0].contents).toString('utf8');
-    return compact ? compactStyles(code) : code;
+    if (!compact) return code;
+    // Preserve the userscript metadata verbatim. Frequency-based local name
+    // selection improves gzip size without property mangling or unsafe rewrites.
+    const marker = '// ==/UserScript==';
+    if (label === 'Userscript' && !code.includes(marker)) throw new Error('Userscript has no complete metadata header');
+    const offset = code.startsWith('// ==UserScript==') ? code.indexOf(marker) + marker.length : 0;
+    const body = minify_sync(compactStyles(code.slice(offset)), { ecma: 2020, compress: false });
+    return code.slice(0, offset) + '\n' + body.code;
 }
 
 function normalizeSizeBudget(value, fallback, name) {

@@ -10,6 +10,7 @@
 export function injectNativeUIStyles(addStyle) {
     if (typeof addStyle !== 'function') throw new TypeError('Native UI styles require an addStyle port');
     const css = `
+        /* primer-css:native */
         :where(
             .gc-filter-bar, .gc-filter-tab, .gc-sidebar-toolbar, .gc-sidebar-btn,
             .gc-count-label, .gc-batch-check, .gc-input-btn, .gc-tweaks-dots,

@@ -1,5 +1,6 @@
 export function createPanelShellCss(panelId) {
     return `
+            /* primer-css:panel */
             #${panelId} {
                 --bg: #202124; --text-main: #fff; --text-sub: #ccc; --accent: #8ab4f8;
                 --blur: 18px; --saturate: 180%;

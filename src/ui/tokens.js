@@ -87,6 +87,7 @@ export function createTokenCss(overrides = {}) {
 }
 
 export const BASE_UI_CSS = `
+/* primer-css:base */
 :host {
   color: var(--primer-ui-color-text);
   color-scheme: light;
