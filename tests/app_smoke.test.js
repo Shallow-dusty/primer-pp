@@ -151,7 +151,7 @@ describe('app smoke checks', () => {
         const readme = read('README.md');
         const constants = read('src/constants.js');
 
-        assert.match(meta, /@name\s+Primer\+\+ for Gemini™ \(v13\.0\)/);
+        assert.match(meta, /@name\s+Primer\+\+ for Gemini™ \(v13\.1\)/);
         assert.equal(manifest.name, 'Primer++ for Gemini™');
         assert.match(manifest.description, /Unofficial community extension for Gemini™/);
         assert.match(readme, /Primer\+\+ is an unofficial community extension/);

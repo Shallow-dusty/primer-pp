@@ -41,9 +41,10 @@ function runBuild(target, options, api = buildApi, log = console.log) {
         logArtifact(log, 'Userscript', result.outputFile, result.artifact);
         return result;
     }
-    if (target === 'extension') {
+    if (target === 'chrome' || target === 'extension') {
         const result = api.buildExtension({
             ...options,
+            ...(target === 'chrome' ? { chromeOnly: true } : {}),
             outputDir: options.extensionOutputDir,
         });
         logArtifact(log, 'Extension content.js', path.join(result.outputDir, 'content.js'), result.artifact);

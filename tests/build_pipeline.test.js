@@ -243,14 +243,14 @@ describe('atomic build pipeline', () => {
             extensionOutputDir: outputs.extensionOutputDir,
         });
 
-        assert.equal(result.version, '13.0');
+        assert.equal(result.version, '13.1');
         assert.equal(result.userscript.outputFile, path.join(outputs.userscriptOutputDir, 'primer-pp.user.js'));
         assert.equal(result.extension.outputDir, outputs.extensionOutputDir);
 
         const userscript = fs.readFileSync(result.userscript.outputFile, 'utf8');
         assert.match(userscript, /^\/\/ ==UserScript==/);
-        assert.match(userscript, /^\/\/ @version\s+13\.0\s*$/m);
-        assert.match(userscript, /^\/\/ @name\s+Primer\+\+ for Gemini™ \(v13\.0\)\s*$/m);
+        assert.match(userscript, /^\/\/ @version\s+13\.1\s*$/m);
+        assert.match(userscript, /^\/\/ @name\s+Primer\+\+ for Gemini™ \(v13\.1\)\s*$/m);
         const metadataEnd = userscript.indexOf('// ==/UserScript==') + '// ==/UserScript=='.length;
         assert.doesNotThrow(() => new Function(userscript.slice(metadataEnd)));
         assert.deepEqual(result.userscript.artifact, {
@@ -265,7 +265,7 @@ describe('atomic build pipeline', () => {
 
         const manifest = JSON.parse(fs.readFileSync(path.join(result.extension.outputDir, 'manifest.json'), 'utf8'));
         assert.equal(manifest.manifest_version, 3);
-        assert.equal(manifest.version, '13.0');
+        assert.equal(manifest.version, '13.1');
         for (const file of [
             'content.js',
             'background.js',
@@ -430,7 +430,7 @@ describe('atomic build pipeline', () => {
                     return successfulFakeBuild(...arguments);
                 },
             }),
-            /Version mismatch: userscript is 13\.0, extension is 99\.0/,
+            /Version mismatch: userscript is 13\.1, extension is 99\.0/,
         );
         assert.equal(buildCalls, 0);
         assertExistingOutputsWerePreserved(outputs);
@@ -611,7 +611,22 @@ describe('build CLI routing', () => {
         }
     });
 
-    for (const target of [undefined, 'userscript', 'extension', 'invalid']) {
+    it('emits a Chrome-only MV3 folder without weakening cross-browser validation', t => {
+        const rootDir = createSourceFixture(t, {manifest:{browser_specific_settings:{gecko:{id:'test'}}}});
+        const result = runBuild('chrome', {rootDir, buildSyncImpl: successfulFakeBuild}, undefined, () => {});
+        assert.equal(result.outputDir, path.join(rootDir, 'dist', 'chrome'));
+        const file = path.join(result.outputDir, 'manifest.json');
+        const manifest = JSON.parse(fs.readFileSync(file,'utf8'));
+        assert.deepEqual(manifest.background,{service_worker:'background.js'});
+        assert.equal(Object.hasOwn(manifest,'browser_specific_settings'),false);
+        assert.throws(() => validateExtension(result.outputDir,'12.0'),/Firefox background/);
+        for (const extra of [{browser_specific_settings:{}},{background:{service_worker:'background.js',scripts:[]}}]) {
+            fs.writeFileSync(file,JSON.stringify({...manifest,...extra}));
+            assert.throws(() => validateExtension(result.outputDir,'12.0',fs,true),/Firefox-only/);
+        }
+    });
+
+    for (const target of [undefined, 'userscript', 'extension', 'chrome', 'invalid']) {
         it(`runs TARGET=${target || 'all(default)'} through the real CLI in an isolated output directory`, (t) => {
             const base = temporaryDirectory(t);
             const userscriptOutput = path.join(base, 'userscript');
@@ -644,7 +659,7 @@ describe('build CLI routing', () => {
                 );
                 assert.ok(fs.statSync(path.join(userscriptOutput, 'primer-pp.user.js')).size > 0);
             }
-            if (target === undefined || target === 'extension') {
+            if (target === undefined || target === 'extension' || target === 'chrome') {
                 assert.match(
                     result.stdout,
                     /✓ Extension content\.js: .+ \(\d+ B raw; \d+ B gzip-9; SHA-256 [a-f0-9]{64}; budgets raw 835000 B, gzip-9 245000 B; minified\)/,

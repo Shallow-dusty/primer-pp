@@ -341,7 +341,7 @@ describe('direct ESM imports and pure factories', () => {
         assert.equal(constants.GLOBAL_KEYS.REGISTRY, 'gemini_user_registry');
         assert.equal(constants.TIMINGS.OBSERVER_DEBOUNCE, 500);
         assert.equal(constants.QUOTA_COLORS.danger, '#ea4335');
-        assert.equal(constants.VERSION, '13.0');
+        assert.equal(constants.VERSION, '13.1');
         assert.equal(constants.APP_NAME, 'Primer++ for Gemini™');
         assert.match(constants.TRADEMARK_NOTICE, /unofficial community extension/);
         assert.equal(constants.PANEL_ID, 'gemini-monitor-panel-v7');

@@ -1172,7 +1172,7 @@ describe('legacy Export to Archive compatibility bridge', () => {
             Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: '' } });
             ExportModule.configure({ sessionAdapter: fallbackAdapter, geminiAdapter: harness.geminiAdapter });
             assert.deepEqual(ExportModule._getArchiveSource(), {
-                app: 'Primer++ for Gemini', version: '13.0', platform: 'gemini-web',
+                app: 'Primer++ for Gemini', version: '13.1', platform: 'gemini-web',
                 locale: 'en', origin: 'https://gemini.google.com', capture: 'visible-session'
             });
             assert.match(ExportModule._now(), /^\d{4}-\d{2}-\d{2}T/);

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Primer++ for Gemini™ (v13.0)
+// @name         Primer++ for Gemini™ (v13.1)
 // @namespace    http://tampermonkey.net/
-// @version      13.0
+// @version      13.1
 // @description  非官方 Gemini™ 本地工作流工具：洞察、集合、归档、配方、搜索导航与可恢复备份
 // @author       Script Weaver
 // @match        https://gemini.google.com/*

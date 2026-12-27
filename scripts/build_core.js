@@ -345,7 +345,7 @@ function assertArtifactFile(outputDir, relativePath, fsImpl) {
     }
 }
 
-function validateExtension(outputDir, expectedVersion, fsImpl = fs) {
+function validateExtension(outputDir, expectedVersion, fsImpl = fs, chromeOnly = false) {
     const manifestFile = path.join(outputDir, 'manifest.json');
     assertArtifactFile(outputDir, 'manifest.json', fsImpl);
 
@@ -375,10 +375,15 @@ function validateExtension(outputDir, expectedVersion, fsImpl = fs) {
         throw new Error('Built extension has no background service worker');
     }
     referencedFiles.push(manifest.background.service_worker);
-    if (!Array.isArray(manifest.background.scripts) || manifest.background.scripts.length === 0) {
+    if (chromeOnly) {
+        if ('scripts' in manifest.background || 'browser_specific_settings' in manifest) {
+            throw new Error('Chrome manifest contains Firefox-only fields');
+        }
+    } else if (!Array.isArray(manifest.background.scripts) || manifest.background.scripts.length === 0) {
         throw new Error('Built extension has no Firefox background script fallback');
+    } else {
+        referencedFiles.push(...manifest.background.scripts);
     }
-    referencedFiles.push(...manifest.background.scripts);
     if (!manifest.icons || Object.keys(manifest.icons).length === 0) {
         throw new Error('Built extension has no icons');
     }
@@ -443,7 +448,7 @@ function prepareUserscript(options, sourceContract) {
 
 function prepareExtension(options, sourceContract) {
     const { buildSyncImpl, fsImpl, minify, rootDir, sizeBudgets } = buildOptions(options);
-    const outputDir = options.outputDir || path.join(rootDir, 'dist', 'extension');
+    const outputDir = options.outputDir || path.join(rootDir, 'dist', options.chromeOnly ? 'chrome' : 'extension');
     const artifact = createStagedArtifact(outputDir, 'directory', fsImpl);
 
     try {
@@ -475,6 +480,12 @@ function prepareExtension(options, sourceContract) {
         for (const file of ['manifest.json', 'background.js']) {
             fsImpl.copyFileSync(path.join(extensionSource, file), path.join(artifact.stagedPath, file));
         }
+        if (options.chromeOnly) {
+            const manifest = structuredClone(sourceContract.manifest);
+            delete manifest.background.scripts;
+            delete manifest.browser_specific_settings;
+            fsImpl.writeFileSync(path.join(artifact.stagedPath, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+        }
 
         const iconsSource = path.join(extensionSource, 'icons');
         if (fsImpl.existsSync(iconsSource)) {
@@ -488,7 +499,7 @@ function prepareExtension(options, sourceContract) {
             }
         }
 
-        validateExtension(artifact.stagedPath, sourceContract.version, fsImpl);
+        validateExtension(artifact.stagedPath, sourceContract.version, fsImpl, options.chromeOnly);
         artifact.report = createArtifactReport(path.join(artifact.stagedPath, 'content.js'), {
             budgetBytes: sizeBudgets.extensionContentRawBytes,
             file: 'content.js',
