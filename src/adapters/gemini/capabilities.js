@@ -210,5 +210,14 @@ export const capabilityMethods = Object.freeze({
         if (Number.isFinite(sidebarWidth)) rules.push(`${SELECTORS.UI_TWEAK_SIDEBAR_WIDTH_TARGET} { width: ${sidebarWidth}px !important; min-width: ${sidebarWidth}px !important; }`);
         if (hideGems) rules.push(`${SELECTORS.UI_TWEAK_GEMS_ENTRY} { display: none !important; }`);
         return rules;
+    },
+
+    applyChatWidth(width) {
+        const style = document.createElement('style');
+        style.setAttribute('data-primer-owned', 'chat-width');
+        style.textContent = 'chat-window-content .conversation-container :is(user-query,.response-container-header,.model-response-label-announcer,thinking-overlay,model-response .markdown > *)'
+            + `{max-width:min(100%,${width}px)!important}`;
+        document.head.appendChild(style);
+        return () => style.remove();
     }
 });

@@ -34,14 +34,24 @@ export const composerMethods = Object.freeze({
     composerSurface() {
         if (globalThis.location?.pathname === '/agent') return 'Agent';
         if (globalThis.location?.pathname === '/scheduled') return 'Scheduled';
-        if (!this.isNewChatUrl()) return 'Unverified';
         const scope = this.getInputEditor()?.closest('input-container');
         const cells = Array.from(scope?.querySelectorAll('gem-segmented-button-row button[aria-pressed]') || []);
+        if (!cells.length && this.getChatId()) {
+            const current = this.scanSidebarChatLinks().find(row => row.id === this.getChatId()
+                && row.element.getAttribute('aria-current') === 'page');
+            const row = current?.element.closest(SELECTORS.CHAT_ROW_WRAPPER);
+            // Existing conversations no longer include the Chat / Task switch.
+            // Require a selected ordinary thread, its composer and a completed turn.
+            if (row && !row.querySelector('remy-goal-status-badge *')
+                && scope?.querySelector('input-area-v2 [data-test-id="bard-mode-menu-button"]')
+                && document.querySelector('chat-window-content .conversation-container model-response')
+                && !document.querySelector('chat-window [data-test-id="prompt-input"]')) return 'Chat';
+        }
         const pressed = cells.filter(e => e.getAttribute('aria-pressed') === 'true');
         const kind = button => (button?.textContent || '').trim().toLowerCase();
         const chat = button => /^(chat|对话|對話|聊天)$/.test(kind(button));
         const task = button => /^(task|任务|任務)$/.test(kind(button));
-        if (cells.length !== 2 || pressed.length !== 1 || !cells.some(chat) || !cells.some(task)) return 'Unverified';
+        if (!this.isNewChatUrl() || cells.length !== 2 || pressed.length !== 1 || !cells.some(chat) || !cells.some(task)) return 'Unverified';
         return chat(pressed[0]) ? 'Chat' : 'Task';
     },
 

@@ -10,7 +10,6 @@ export function createArchiveExportView({
     getChatHeader = () => null,
     removeById = id => globalThis.document?.getElementById(id)?.remove(),
     icon = () => globalThis.document.createElement('span'),
-    computedStyle = element => getComputedStyle(element),
     scanSidebarChats = () => [],
     invalidateSidebarCache = () => {},
     requestRender = () => {}
@@ -56,8 +55,6 @@ export function createArchiveExportView({
                 view.toggleExportMenu(button);
             };
 
-            const position = computedStyle(parent).position;
-            if (position === 'static' || position === '') parent.style.position = 'relative';
             parent.appendChild(button);
         },
 
@@ -85,7 +82,9 @@ export function createArchiveExportView({
             menu.className = 'gc-dropdown-menu';
             menu.setAttribute('role', 'menu');
             menu.setAttribute('aria-label', translate('导出选项', 'Export options'));
-            menu.style.cssText = 'top:100%;right:0;margin-top:4px;';
+            // The native header clips descendants even at high z-indices.
+            const rect = anchorButton.getBoundingClientRect?.() || { right: 216, bottom: 48 };
+            menu.style.cssText = `left:clamp(8px,${rect.right - 208}px,100vw - 216px);--menu-top:min(${rect.bottom + 4}px,100dvh - 120px)`;
 
             const items = [
                 ['file-text', translate('用量 JSON', 'Usage JSON'), () => controller.exportJSON()],
@@ -122,18 +121,24 @@ export function createArchiveExportView({
                 menu.appendChild(item);
             });
 
-            anchorButton.parentElement.appendChild(menu);
+            document.body.appendChild(menu);
             anchorButton.setAttribute('aria-expanded', 'true');
             menuAbort?.abort();
             menuAbort = new AbortController();
             const closeMenu = event => {
-                if (!menu.contains(event.target) && event.target !== anchorButton) {
+                if (!menu.contains(event.target) && !anchorButton.contains(event.target)) {
                     menu.remove();
                     anchorButton.setAttribute('aria-expanded', 'false');
                     menuAbort?.abort();
                     menuAbort = null;
                 }
             };
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    closeMenu({ target: document.body });
+                    anchorButton.focus();
+                }
+            }, { signal: menuAbort.signal });
             document.addEventListener('click', closeMenu, { capture: true, signal: menuAbort.signal });
         },
 

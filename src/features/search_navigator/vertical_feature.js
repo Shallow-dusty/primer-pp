@@ -68,8 +68,8 @@ export class SearchNavigatorViewController {
         });
         this.enableLauncher = options.enableLauncher !== false;
         this.enableQuote = options.enableQuote !== false;
-        this.schedule = options.schedule || globalThis.setTimeout;
-        this.cancelSchedule = options.cancelSchedule || globalThis.clearTimeout;
+        this.schedule = options.schedule || globalThis.setTimeout.bind(globalThis);
+        this.cancelSchedule = options.cancelSchedule || globalThis.clearTimeout.bind(globalThis);
         this.quoteDelay = options.quoteDelay ?? 50;
         this.quoteDismissDelay = options.quoteDismissDelay ?? 8_000;
         this.highlightDuration = options.highlightDuration ?? 1_600;

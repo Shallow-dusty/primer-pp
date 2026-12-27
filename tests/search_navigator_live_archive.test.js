@@ -97,6 +97,8 @@ describe('Search production archive synchronizer', () => {
 
         currentText = 'updated current message';
         observerCallbacks.onDomChange();
+        observerCallbacks.onDomChange();
+        assert.equal(timers.length, 1, 'mutations must not starve a pending DOM refresh');
         observerCallbacks.onRouteChange();
         assert.equal(cancelled.length, 1);
         assert.equal(timers.at(-1).delay, 7);
@@ -104,6 +106,9 @@ describe('Search production archive synchronizer', () => {
         await synchronizer.drain;
         assert.equal(archiveCalls.length, 1);
         assert.equal(navigator.search('updated').total, 1);
+        const beforeNoop = statuses.length;
+        await synchronizer.refresh('dom');
+        assert.equal(statuses.length, beforeNoop, 'the toolbar must not cause a render loop');
 
         const accountA = navigator.captureArchiveSnapshot();
         const sessionStatus = await synchronizer.changeSession({ targetUserId: 'account-b' });

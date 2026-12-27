@@ -98,7 +98,8 @@ export function parseRulesDraft(value) {
 
 export function collectionsViewCss() {
     return `
-        #${COLLECTIONS_VIEW_IDS.root} { display:grid; gap:10px; color:var(--text-main,#202124); }
+        #${COLLECTIONS_VIEW_IDS.root} { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; color:var(--text-main,#202124); }
+        #${COLLECTIONS_VIEW_IDS.root} * { min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; }
         #${COLLECTIONS_VIEW_IDS.root} button, #${COLLECTIONS_VIEW_IDS.root} input,
         #${COLLECTIONS_VIEW_IDS.root} select, #${COLLECTIONS_VIEW_IDS.root} textarea { font:inherit; }
         .gc-collections-toolbar, .gc-collection-actions, .gc-collection-meta { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
@@ -108,7 +109,7 @@ export function collectionsViewCss() {
         .gc-collections-form label { display:grid; gap:3px; }
         .gc-collections-form input, .gc-collections-form select, .gc-collections-form textarea { width:100%; box-sizing:border-box; }
         .gc-collection-tree, .gc-collection-tree ul, .gc-chat-list { list-style:none; margin:0; padding:0; }
-        .gc-collection-tree ul { padding-left:16px; }
+        .gc-collection-tree ul { padding-left:8px; }
         .gf-folder-row { display:grid; gap:5px; padding:8px; margin:4px 0; border:1px solid var(--divider,#dadce0); border-radius:9px; }
         .gc-collection-heading { display:flex; gap:6px; align-items:center; }
         .gc-collection-heading > [data-tree-focus] { flex:1; text-align:left; }

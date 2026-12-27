@@ -231,8 +231,8 @@ export function injectNativeUIStyles(addStyle) {
 
         .gc-tweaks-status {
             position: absolute;
-            bottom: 8px;
-            right: 36px;
+            bottom: calc(100% + 4px);
+            right: 10px;
             display: flex;
             align-items: center;
             gap: 6px;

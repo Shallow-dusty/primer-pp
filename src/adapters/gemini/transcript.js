@@ -149,10 +149,17 @@ export function captureVisibleTranscript(documentRef = globalThis.document, base
     let structuredMessages = 0;
     nodes.slice(0, TRANSCRIPT_LIMITS.maxMessages).forEach((node, index) => {
         const isUser = node.matches(SELECTORS.USER_QUERY);
-        const target = isUser ? (node.querySelector(SELECTORS.USER_QUERY_TEXT) || node) : node;
-        const rawText = cleanVisibleText(target);
+        // Gemini repeats the prompt for screen readers and in the reply's hidden
+        // action menu. Scope both the text and the rich parts to the body.
+        const target = (isUser
+            ? node.querySelector(SELECTORS.USER_QUERY_TEXT)
+            : node.querySelector('model-response-content')) || node;
+        const lines = isUser ? Array.from(node.querySelectorAll('.query-text-line')) : [];
+        const rawText = lines.length
+            ? lines.map(line => line.textContent).join('\n').trim()
+            : (target.innerText ?? cleanVisibleText(target)).trim();
         if (!rawText) return;
-        const structure = extractStructure(node, baseHref, losses);
+        const structure = extractStructure(isUser ? node : target, baseHref, losses);
         const message = {
             id: stableMessageId(node) || `m_${index}`,
             role: isUser ? 'user' : 'model',

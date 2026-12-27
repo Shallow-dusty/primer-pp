@@ -92,7 +92,6 @@ const view = createArchiveExportView({
     getChatHeader: () => NativeUI.getChatHeader(),
     removeById: id => NativeUI.remove(id),
     icon: (id, size) => createIcon(id, size),
-    computedStyle: element => getComputedStyle(element),
     scanSidebarChats: (...args) => Core.scanSidebarChats(...args),
     invalidateSidebarCache: () => Core.invalidateSidebarCache(),
     requestRender: () => PanelUI.renderDetailsPane()

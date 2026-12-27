@@ -2352,6 +2352,18 @@ describe('Archive and export DOM view', () => {
             document.body.appendChild(parent);
             const harness = createViewHarness();
 
+            anchor.getBoundingClientRect = () => ({right: 444, bottom: 56});
+            harness.view.toggleExportMenu(anchor);
+            const floating = document.getElementById('gc-export-menu');
+            assert.equal(floating.parentElement, document.body);
+            assert.match(floating.style.cssText, /236px/);
+            const escape = document.listeners.at(-2).listener;
+            escape({ key: 'Tab' });
+            assert.equal(document.getElementById('gc-export-menu'), floating);
+            escape({ key: 'Escape' });
+            assert.equal(document.getElementById('gc-export-menu'), null);
+            assert.equal(document.activeElement, anchor);
+
             for (let index = 0; index < 11; index++) {
                 harness.view.toggleExportMenu(anchor);
                 const menu = document.getElementById('gc-export-menu');

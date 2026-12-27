@@ -120,7 +120,9 @@ export function createDomPreferencesSurface({
         },
         applyWidths({ chatTarget, chatWidth, sidebarTarget, sidebarWidth }) {
             const cleanups = [];
-            if (chatTarget?.style && Number.isFinite(chatWidth)) {
+            if (typeof chatTarget === 'function' && Number.isFinite(chatWidth)) {
+                cleanups.push(chatTarget(chatWidth));
+            } else if (chatTarget?.style && Number.isFinite(chatWidth)) {
                 cleanups.push(captureStyles(chatTarget, ['maxWidth', 'width']));
                 chatTarget.style.maxWidth = `${chatWidth}px`;
                 chatTarget.style.width = '100%';

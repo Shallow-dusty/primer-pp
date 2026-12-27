@@ -209,8 +209,8 @@ export class SearchIndexSynchronizer {
         archiveProvider = null,
         document = null,
         observeChanges = observeGeminiSearchChanges,
-        schedule = globalThis.setTimeout,
-        cancelSchedule = globalThis.clearTimeout,
+        schedule = globalThis.setTimeout.bind(globalThis),
+        cancelSchedule = globalThis.clearTimeout.bind(globalThis),
         refreshDelay = 120,
         onStatus = () => {},
         logger = null
@@ -298,6 +298,9 @@ export class SearchIndexSynchronizer {
 
     _schedule(reason) {
         if (!this.started) return false;
+        // Gemini can mutate continuously while streaming. A trailing-only
+        // debounce would postpone indexing indefinitely on these pages.
+        if (this.timer !== null && reason === 'dom') return true;
         if (this.timer !== null) this.cancelSchedule(this.timer);
         this.timer = this.schedule(() => {
             this.timer = null;
@@ -361,10 +364,12 @@ export class SearchIndexSynchronizer {
             existing, archive, visible, current, this.navigator.limits, report
         );
         throwIfAborted(signal);
-        if (JSON.stringify(existing) !== JSON.stringify(merged)) this.navigator.rebuild(merged);
+        const changed = JSON.stringify(existing) !== JSON.stringify(merged);
+        if (changed) this.navigator.rebuild(merged);
         const next = statusFor(this.navigator.getStats(), this.archiveState, report, reason);
+        const previous = this.status;
         this.status = next;
-        this.onStatus(next);
+        if (changed || reason !== 'dom' || previous.reason !== next.reason) this.onStatus(next);
         return cloneValue(next);
     }
 }

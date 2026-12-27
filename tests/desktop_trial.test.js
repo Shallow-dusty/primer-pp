@@ -1,4 +1,4 @@
-// Regression tests for the isolated desktop trial. No network or account storage.
+// Regression cases reduced from the desktop Gemini UI. No network or account storage.
 const { before, afterEach, describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { createFakeDom } = require('./helpers/fake_dom.js');
@@ -37,6 +37,60 @@ function mount(options) {
 }
 
 describe('Gemini desktop integration', () => {
+    it('distinguishes a completed Chat from tasks, inactive rows and incomplete surfaces', () => {
+        const nodes = mount({page:'detail'});
+        assert.equal(adapter.composerSurface(), 'Unverified');
+        const link = nodes.get('link');
+        link._attributes.set('aria-current','page');
+        link._attributes.set('aria-label','Sample title');
+        assert.equal(adapter.getChatTitleText(), 'Sample title');
+        assert.equal(adapter.composerSurface(), 'Unverified');
+        const content = appendFixtureNode(document,{key:'content',tag:'chat-window-content'},'main');
+        const history = nodes.get('history');
+        history.parentElement.children = history.parentElement.children.filter(child => child !== history);
+        history.parentElement = content;
+        content.children.push(history);
+        assert.equal(adapter.composerSurface(), 'Chat');
+        appendFixtureNode(document,{key:'active-badge',tag:'span'},'empty-badge');
+        assert.equal(adapter.composerSurface(), 'Unverified');
+        link._attributes.delete('aria-label');
+        assert.notEqual(adapter.getChatTitleText(), 'Sample title');
+        link._attributes.set('aria-label','Wrong row');
+        link._attributes.set('href','/app/somewhere-else');
+        assert.notEqual(adapter.getChatTitleText(), 'Wrong row');
+        assert.equal(adapter.composerSurface(), 'Unverified');
+    });
+
+    it('exports only the visible prompt lines and response body, excluding repeated accessibility and action text', () => {
+        const nodes = mount({page:'detail'});
+        const line = (key, text) => appendFixtureNode(document,{key,tag:'p',text,classes:['query-text-line']},'query-text');
+        nodes.get('query-text')._text = 'You said duplicated prompt';
+        line('l1','First');
+        line('l2','Second');
+        nodes.get('response')._text = 'Gemini said';
+        appendFixtureNode(document,{key:'body-text',tag:'model-response-content',text:'Answer'},'response');
+        appendFixtureNode(document,{key:'actions',tag:'message-actions',text:'First Second'},'response');
+        assert.deepEqual(adapter.getCurrentConversationMessages().map(m=>m.text), ['First\nSecond','Answer']);
+    });
+
+    it('applies width only to native reading columns and removes the stylesheet on cleanup', async () => {
+        const {createUiTweaksAdapter} = await import('../src/modules/ui_tweaks.js');
+        const {createDomPreferencesSurface} = await import('../src/features/preferences/dom_surface.js');
+        const nodes = mount({page:'chat'});
+        nodes.get('area').getBoundingClientRect = () => ({width:660});
+        const port = createUiTweaksAdapter(adapter);
+        assert.equal(port.getInputArea(),nodes.get('area'));
+        const chatTarget = port.getChatWidthTarget();
+        const dom = createFakeDom();
+        assign(dom);
+        const ui = createDomPreferencesSurface();
+        const remove = ui.applyWidths({chatTarget,chatWidth:900});
+        assert.match(document.head.textContent,/900px/);
+        assert.doesNotMatch(document.head.textContent,/textarea/);
+        remove();
+        assert.equal(document.head.textContent,'');
+    });
+
     it('reads the checked radio, localized Auto, strength and disabled choices independently', () => {
         const metrics = { ...counter, MODEL_CONFIG: {}, _deps: {adapter} };
         const nodes = mount({overlay:'models'});

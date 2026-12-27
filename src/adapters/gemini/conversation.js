@@ -1,5 +1,6 @@
 import { closestAny, firstMatch, getUniqueDescendantCount } from './dom.js';
 import { SELECTORS } from './selectors.js';
+import { extractGeminiChatId } from '../../../lib/gemini_url_tools.js';
 import { captureVisibleTranscript, renderedMessageNodes, stableMessageId } from './transcript.js';
 
 function canUseOrdinalFallback(messageId) {
@@ -34,6 +35,11 @@ export const conversationMethods = Object.freeze({
     },
 
     getChatTitleText() {
+        const row = document.querySelector('conversations-list a[aria-current="page"]');
+        if (row && this.getChatId() && extractGeminiChatId(row.getAttribute('href')) === this.getChatId()) {
+            const title = row.getAttribute('aria-label')?.trim();
+            if (title) return title;
+        }
         const visible = document.querySelector('h1.conversation-title, [data-test-id="conversation-title"], span.conversation-title');
         if (visible?.textContent?.trim()) return visible.textContent.trim();
         const accessibilityTitle = document.querySelector('h1.cdk-visually-hidden');

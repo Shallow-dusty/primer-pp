@@ -411,7 +411,7 @@ export function createPanelShellCss(panelId) {
 
             /* Details Pane Tab Bar */
             .details-tab-bar {
-                display: flex; gap: 2px; padding: 0 0 8px 0;
+                display: grid; grid-template-columns: repeat(auto-fit, minmax(36px, 1fr)); gap: 3px; padding: 0 0 8px 0;
                 border-bottom: 1px solid var(--divider, rgba(255,255,255,0.05));
                 margin-bottom: 8px; overflow-x: auto; scrollbar-width: thin;
             }
@@ -423,6 +423,8 @@ export function createPanelShellCss(panelId) {
                 color: var(--text-sub); transition: all 0.2s;
                 background: transparent;
             }
+            #${panelId} .details-tabs-shell, #${panelId} .details-tab-panel { min-width:0; overflow-wrap:anywhere; }
+            #${panelId} .details-tab-panel :is(input,select,textarea,button) { max-width:100%; box-sizing:border-box; }
             .details-tab:hover { background: var(--row-hover); color: var(--text-main); }
             .details-tab.active,
             .details-tab[aria-selected="true"] {
@@ -524,7 +526,8 @@ export function createPanelShellCss(panelId) {
             }
             .gc-native-btn:hover { background: rgba(128,128,128,0.2); }
             .gc-dropdown-menu {
-                position: absolute; z-index: 2147483646;
+                position: fixed; z-index: 2147483646; top:var(--menu-top); box-sizing:border-box;
+                width:min(208px,100vw - 16px); overflow-y:auto; max-height:calc(100dvh - var(--menu-top) - 10px);
                 background: var(--bg, #303134); border: 1px solid rgba(255,255,255,0.12);
                 border-top: 1px solid var(--highlight, rgba(255,255,255,0.08));
                 border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.2);
