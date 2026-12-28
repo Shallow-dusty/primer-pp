@@ -4,6 +4,8 @@
 
 ## Unreleased — v13.1 desktop compatibility
 
+- Added `npm run dev:chrome` and a macOS launcher for [local development](docs/CHROME_DEV.md). Only the dedicated unpacked build watches for updates. It preserves the Gemini page, defers while busy and can restart the previous application if a candidate fails.
+- Fixed SVG button class assignment in strict ES modules.
 - Kept the 200px panel. Its default position follows the composer, and expanded tools fit in a two-row grid when all eight tabs are available.
 - Updated the model picker, thinking-level badge, daily goal and Usage link. Usage exports include observed desktop models and preserve the older model columns.
 - Restricted draft insertion, queue sends and custom keyboard shortcuts to verified Chat surfaces. Queue preflight preserves drafts and pauses during generation.

@@ -1149,6 +1149,22 @@ describe('production main entry coverage', () => {
 
             assert.ok(panelCreates > 0, 'readiness invokes the production onReady callback');
 
+            const dev = await import('../src/platforms/extension/dev/app.js');
+            assert.equal(dev.startPrimer, main.startPrimer);
+            assert.equal(dev.stopPrimer, main.stopPrimer);
+            const previousFocus = document.activeElement;
+            document.activeElement = null;
+            assert.equal(dev.safeToReplace(), true);
+            const saved = dev.capturePanel();
+            assert.equal(saved.expanded, false);
+            assert.equal(saved.tab, 'stats');
+            assert.equal(saved.scroll, 0);
+            const detailsPane = document.getElementById('g-details-pane');
+            detailsPane.scrollTop = 71;
+            assert.equal(dev.capturePanel().scroll, 71);
+            dev.restore(saved);
+            document.activeElement = previousFocus;
+
             const locale = NativeUI.getLocale();
             const labels = () => ModuleRegistry.getAll().map(module => module.name);
             NativeUI.setLocale('zh-CN');

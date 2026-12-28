@@ -573,6 +573,8 @@ function buildAll(options = {}) {
 }
 
 module.exports = {
+    createStagedArtifact,
+    cleanupArtifacts,
     compactStyles,
     BACKUP_PREFIX,
     DEFAULT_ARTIFACT_SIZE_BUDGETS,

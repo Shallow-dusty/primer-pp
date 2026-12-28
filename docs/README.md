@@ -4,6 +4,7 @@ This directory is intentionally small. Keep current operational facts here; move
 
 ## v13.1 · Desktop compatibility
 
+- [Chrome 本地开发版](CHROME_DEV.md) covers the one-time setup, local updates, safety checks and recovery.
 - [Ten-module checks](research/2026-12-28-gemini/README.md) cover the persistent 200px panel and the signed-in Gemini run.
 - [Chrome screenshots](research/2026-12-28-gemini/chrome.md) compare the original and updated controls on the same page.
 - [Reproduction steps](research/2026-12-28-gemini/evidence.md) include the build hashes, coverage gates and browser test scope.

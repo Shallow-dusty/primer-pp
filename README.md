@@ -42,7 +42,21 @@ The [December results](docs/research/2026-12-28-gemini/evidence.md) cover a sepa
 
 Latest published release: **[v12.0](https://github.com/Shallow-dusty/primer-pp/releases/latest)** · [CHANGELOG / release notes](https://github.com/Shallow-dusty/primer-pp/releases)
 
-### Chrome development build (v13.1)
+### Chrome with local updates (v13.1)
+
+For development on the real Gemini page, run `npm ci` once, then
+`npm run dev:chrome`. On macOS you can also double-click
+[`scripts/dev-chrome.command`](scripts/dev-chrome.command). Load
+`dist/chrome-dev/` once via **Developer mode → Load unpacked** at
+`chrome://extensions/`. Refresh [Gemini](https://gemini.google.com/app).
+Look for **DEV** beside the model. Keep the terminal open during development.
+
+The local watcher rebuilds changes in `src/` and `lib/`. Visible Gemini tabs
+apply new builds when idle, preserving the page and editor. A change to
+the extension manifest, worker or loader requires an extension reload.
+Use one Primer++ installation per profile. [中文安装及验证说明](docs/CHROME_DEV.md)
+
+### Chrome snapshot (v13.1)
 
 1. In a checkout of this branch, run `npm ci` and `npm run build:chrome`.
 2. Open `chrome://extensions/`, turn on **Developer mode**, choose **Load unpacked** and select `dist/chrome/`. Keep this directory in place.
@@ -99,7 +113,9 @@ npm install
 | `npm run build` | Build both userscript and extension |
 | `npm run build:userscript` | Build userscript only → `primer-pp.user.js` |
 | `npm run build:extension` | Build the cross-browser extension → `dist/extension/` |
-| `npm run build:chrome` | Build the unpacked Chrome MV3 directory → `dist/chrome/` |
+| `npm run build:chrome` | Build the unpacked Chrome MV3 snapshot → `dist/chrome/` |
+| `npm run dev:chrome` | Watch sources and update the unpacked development directory → `dist/chrome-dev/` |
+| `npm run build:chrome:dev` | Build the development directory once and exit |
 | `node tests/browser/desktop-replay.mjs --check` | Check desktop adapter and queue regressions offline |
 | `npm test` | Run the Node suite with per-file 100% statements/branches/functions/lines over shipped JavaScript in `lib/`, `src/`, and `scripts/` |
 | `npm run test:fast` | Run the Node suite without collecting coverage |

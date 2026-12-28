@@ -8,6 +8,8 @@ targets use v13.1. The latest published release is v12.0.
 
 - Build with `npm ci`, `npm run build` and `npm run build:chrome`. Chrome loads
   the unpacked `dist/chrome/` folder.
+- To test source changes on Gemini as you edit, use [Local Dev](CHROME_DEV.md).
+  Its watcher writes only `dist/chrome-dev/`. It has no publishing step.
 - [Desktop verification](research/2026-12-28-gemini/README.md) covers all ten
   modules on Gemini, including a bounded send, export and cleanup run. The
   [test ledger](research/2026-12-28-gemini/evidence.md) separates real-page

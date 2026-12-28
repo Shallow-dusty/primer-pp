@@ -1362,3 +1362,191 @@ describe('desktop CSS compaction', () => {
         assert.throws(() => compactStyles(input,unsafe), /CSS normalization mismatch/);
     });
 });
+
+describe('isolated Chrome development package', () => {
+    const { buildDev, watchDev } = require('../scripts/chrome_dev');
+
+    function sourceCopy(t) {
+        const temp = temporaryDirectory(t);
+        for (const dir of ['src', 'lib']) fs.cpSync(path.join(root, dir), path.join(temp, dir), { recursive: true });
+        return temp;
+    }
+
+    it('builds deferred, versioned app files without touching any regular target', async t => {
+        const temp = sourceCopy(t);
+        const stable = path.join(temp, 'dist', 'chrome');
+        fs.mkdirSync(stable, { recursive: true });
+        fs.writeFileSync(path.join(stable, 'manifest.json'), 'keep');
+        const result = spawnSync(process.execPath, ['scripts/chrome_dev.js', '--once'], {
+            cwd: root, encoding: 'utf8', env: { ...process.env, PRIMER_PP_BUILD_ROOT: temp }
+        });
+        assert.equal(result.status, 0, result.stderr);
+        const { outputDir, revision, shell } = buildDev(temp);
+        assert.equal(outputDir, path.join(temp, 'dist', 'chrome-dev'));
+        assert.ok(result.stdout.includes(revision.slice(0, 8)));
+        const read = name => fs.readFileSync(path.join(outputDir, name), 'utf8');
+        const header = JSON.parse(read('manifest.json'));
+        assert.equal(header.name, 'Primer++ for Gemini™ (Local Dev)');
+        assert.deepEqual(header.permissions, ['storage', 'contextMenus']);
+        assert.deepEqual(header.content_scripts[0].matches, ['https://gemini.google.com/*']);
+        assert.deepEqual(header.web_accessible_resources, [{
+            resources: ['revision.json', 'app-*.js'], matches: ['https://gemini.google.com/*']
+        }]);
+        assert.equal(header.host_permissions, undefined);
+        assert.equal(header.externally_connectable, undefined);
+        assert.match(read('content.js'), /await globalThis\.__initGMPolyfill/);
+        assert.ok(read('content.js').includes(shell));
+        assert.doesNotMatch(read('content.js'), /localhost|127\.0\.0\.1|location\.reload\(|\beval\(/);
+        assert.doesNotThrow(() => new vm.Script(read('content.js')));
+        const source = read('app-' + revision + '.js');
+        assert.equal(createHash('sha256').update(source + '\0').digest('hex'), revision);
+        const moduleFile = path.join(temp, 'app.mjs');
+        fs.writeFileSync(moduleFile, source);
+        const app = await import(require('node:url').pathToFileURL(moduleFile).href);
+        assert.equal(typeof app.create, 'function', 'importing a candidate must not boot a page');
+        const target = path.join(temp, 'src', 'guided_tour.js');
+        const original = fs.readFileSync(target, 'utf8');
+        fs.writeFileSync(target, 'const x = ;');
+        assert.throws(() => buildDev(temp), /Build failed/);
+        assert.equal(JSON.parse(read('revision.json')).revision, revision);
+        assert.equal(read('app-' + revision + '.js'), source);
+        fs.writeFileSync(target, original.replace('Drag the header', 'Drag this header'));
+        const next = buildDev(temp);
+        assert.notEqual(next.revision, revision);
+        assert.equal(next.shell, shell);
+        fs.appendFileSync(path.join(temp, 'src/platforms/extension/background.js'), '\nconsole.info("dev shell changed");');
+        const changedShell = buildDev(temp);
+        assert.notEqual(changedShell.shell, shell);
+        assert.equal(changedShell.revision, next.revision);
+        assert.equal(fs.readFileSync(path.join(stable, 'manifest.json'), 'utf8'), 'keep');
+        assert.equal(fs.existsSync(path.join(temp, 'dist', 'extension')), false);
+        assert.equal(fs.existsSync(path.join(temp, 'primer-pp.user.js')), false);
+        assert.deepEqual(fs.readdirSync(path.join(temp, 'dist')).sort(), ['chrome', 'chrome-dev']);
+    });
+
+    it('refuses unowned development output and invalid permissions or manifests leave no partial package', t => {
+        const temp = sourceCopy(t);
+        const dest = path.join(temp, 'dist/chrome-dev');
+        fs.mkdirSync(dest, { recursive: true });
+        fs.writeFileSync(path.join(dest, 'keep.txt'), 'mine');
+        assert.throws(() => buildDev(temp), /unrecognized/);
+        fs.writeFileSync(path.join(dest, 'revision.json'), '{}');
+        assert.throws(() => buildDev(temp), /unrecognized/);
+        assert.equal(fs.readFileSync(path.join(dest, 'keep.txt'), 'utf8'), 'mine');
+        const other = sourceCopy(t);
+        const file = path.join(other, 'src/platforms/extension/manifest.json');
+        const invalid = JSON.parse(fs.readFileSync(file));
+        invalid.manifest_version = 2;
+        fs.writeFileSync(file, JSON.stringify(invalid));
+        assert.throws(() => buildDev(other), /manifest version|Manifest V3|manifest_version/);
+        assert.deepEqual(fs.readdirSync(path.join(other, 'dist')), []);
+    });
+
+    it('debounces editors, reports failed builds and notices loader changes', () => {
+        const registrations = [], closed = [], log = [], errors = [];
+        let rebuild;
+        const fake = {
+            rootDir: '/project',
+            watch(dir, opts, onChange) {
+                registrations.push({ dir, opts, onChange });
+                return { on() {}, close() { closed.push(dir); } };
+            },
+            timers: {
+                clearTimeout() { rebuild = null; },
+                setTimeout(cb, delay) { assert.equal(delay, 180); rebuild = cb; return 3; }
+            },
+            log: { log: text => log.push(text), error: text => errors.push(text) }
+        };
+        const a = { shell: 'a', revision: '11111111', outputDir: 'dev' };
+        const sequence = [a, a, null, { ...a, revision: '22222222' }, { ...a, shell: 'b' }];
+        const close = watchDev({ ...fake, build() {
+            const change = sequence.shift();
+            if (!change) throw new Error('oops');
+            return change;
+        } });
+        assert.deepEqual(registrations.map(r => path.basename(r.dir)), ['src', 'lib']);
+        registrations[0].onChange();
+        registrations[1].onChange();
+        assert.equal(log.length, 1);
+        for (let i = 0; i < 4; i++) rebuild();
+        assert.equal(errors.length, 1);
+        assert.match(errors[0], /Keeping the previous build/);
+        assert.equal(log.length, 4);
+        assert.match(log.at(-1), /Reload/);
+        close();
+        assert.equal(rebuild, null);
+        assert.equal(closed.length, 2);
+        registrations[0].onChange();
+        assert.equal(rebuild, null);
+    });
+
+    it('recovers from both immediate and asynchronous filesystem watcher failures', t => {
+        for (const immediate of [true, false]) {
+            const temp = temporaryDirectory(t);
+            fs.mkdirSync(path.join(temp, 'src'));
+            fs.mkdirSync(path.join(temp, 'lib'));
+            let scan, onError, warnings = 0, scheduled = 0;
+            const problem = new Error('files unavailable');
+            const stop = watchDev({
+                rootDir: temp,
+                build: () => ({ shell: 'local', revision: 'ab', outputDir: temp }),
+                watch() {
+                    if (immediate) throw problem;
+                    return { on(_event, callback) { onError = callback; }, close() {} };
+                },
+                timers: {
+                    setTimeout() { scheduled++; }, clearTimeout() {},
+                    setInterval(check) { scan = check; return 1; }, clearInterval() { scan = null; }
+                },
+                log: { warn() { warnings++; }, log() {} }
+            });
+            onError?.(problem);
+            onError?.(problem);
+            scan();
+            assert.equal(scheduled, 1);
+            fs.writeFileSync(path.join(temp, 'src/main.js'), 'const x = 2;');
+            scan();
+            assert.equal(scheduled, 2);
+            fs.renameSync(path.join(temp, 'src'), path.join(temp, 'paused'));
+            scan();
+            fs.renameSync(path.join(temp, 'paused'), path.join(temp, 'src'));
+            scan();
+            assert.equal(scheduled, 3);
+            stop();
+            onError?.(problem);
+            assert.equal(scan, null);
+            assert.equal(warnings, 1);
+        }
+    });
+
+    it('watches a real source directory and responds to an edit without changing a release file', async t => {
+        const temp = sourceCopy(t);
+        const { spawn } = require('node:child_process');
+        const child = spawn(process.execPath, ['scripts/chrome_dev.js'], {
+            cwd: root, env: { ...process.env, PRIMER_PP_BUILD_ROOT: temp }
+        });
+        t.after(() => { if (child.exitCode === null) child.kill(); });
+        const logs = [];
+        const input = path.join(temp, 'src/guided_tour.js');
+        const marker = path.join(temp, 'dist/chrome-dev/revision.json');
+        const { once } = require('node:events');
+        const output = require('node:readline').createInterface({ input: child.stdout });
+        const read = output[Symbol.asyncIterator]();
+        const stop = setTimeout(() => child.kill('SIGKILL'), 18000);
+        t.after(() => clearTimeout(stop));
+        child.stderr.on('data', chunk => logs.push(chunk.toString()));
+        assert.match((await read.next()).value, /Primer\+\+ Dev/);
+        const first = JSON.parse(fs.readFileSync(marker));
+        fs.writeFileSync(input, fs.readFileSync(input, 'utf8').replace('Drag the header', 'Move the header'));
+        const update = await read.next();
+        assert.match(update.value, /Primer\+\+ Dev/, logs.join(''));
+        const second = JSON.parse(fs.readFileSync(marker));
+        assert.notEqual(first.revision, second.revision);
+        assert.equal(second.shell, first.shell);
+        assert.ok(update.value.includes(second.revision.slice(0, 8)));
+        const exited = once(child, 'exit');
+        child.kill('SIGTERM');
+        const [code, signal] = await exited;
+        assert.equal(code, 0, String(signal));
+    });
+});

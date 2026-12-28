@@ -9,6 +9,8 @@ npm run build              # Build both userscript + extension
 npm run build:userscript   # Build userscript only → primer-pp.user.js
 npm run build:extension    # Build extension only → dist/extension/
 npm run build:chrome       # Chrome-only manifest → dist/chrome/
+npm run dev:chrome         # Local watch mode → dist/chrome-dev/
+npm run build:chrome:dev   # Rebuild the local development extension once
 node tests/browser/desktop-replay.mjs --check
 npm run test:fast          # Run node:test without coverage instrumentation
 npm test                   # Per-file coverage gate for all shipped JavaScript
@@ -16,7 +18,7 @@ python -m unittest discover -s tests/python -p "test_*.py"  # Store-tooling test
 npm audit --audit-level=moderate
 ```
 
-`npm test` uses the canonical `.c8rc` and enforces **100% statements, branches, functions, and lines per file** for shipped JavaScript under `lib/**/*.js`, `src/**/*.js`, and `scripts/**/*.js`. The 24 Python store-tooling tests are a separate gate and are not included in c8 percentages. Build explicitly with `npm run build`; there is no `pretest` build hook or watch command.
+`npm test` uses the canonical `.c8rc.json` and enforces **100% statements, branches, functions, and lines per file** for shipped JavaScript under `lib/**/*.js`, `src/**/*.js`, and `scripts/**/*.js`. The 24 Python store-tooling tests are a separate gate. Local Dev watches only the development target. Build distribution files explicitly.
 
 ## Architecture
 
