@@ -99,7 +99,9 @@ export function IconButton(options = {}) {
     if (!icon) throw new TypeError('IconButton requires an icon string or DOM node');
     assertNode(documentRef, icon, 'Icon');
     if (typeof options.icon === 'string') icon.textContent = options.icon;
-    icon.className = `${icon.className ? `${icon.className} ` : ''}primer-ui-icon-button__icon`;
+    // SVGElement.className is a read-only SVGAnimatedString in module code.
+    if (icon.classList) icon.classList.add('primer-ui-icon-button__icon');
+    else icon.className = `${icon.className ? `${icon.className} ` : ''}primer-ui-icon-button__icon`;
     icon.setAttribute('aria-hidden', 'true');
     element.append(icon);
 

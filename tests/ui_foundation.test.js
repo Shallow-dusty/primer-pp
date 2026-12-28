@@ -311,6 +311,12 @@ describe('UI component factories', () => {
         assert.equal(iconButton.element.getAttribute('aria-label'), 'Close');
         assert.equal(iconButton.icon.getAttribute('aria-hidden'), 'true');
         assert.equal(iconButton.element.textContent, '×');
+        const svg = document.createElement('svg');
+        const classList = new Set(['gc-icon']);
+        Object.defineProperty(svg, 'className', { get: () => ({ baseVal: [...classList].join(' ') }) });
+        svg.classList = classList;
+        const svgButton = ui.IconButton({ document, label: 'Details', icon: svg });
+        assert.equal(svgButton.icon.className.baseVal, 'gc-icon primer-ui-icon-button__icon');
         assert.throws(() => ui.IconButton({ document, label: '', icon: '×' }), /non-empty string/);
 
         const changes = [];
