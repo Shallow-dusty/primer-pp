@@ -1,5 +1,26 @@
 # Project Status
 
+## 2026-12-28 · v13.1 desktop development build
+
+The Gemini desktop adapters and the 200px persistent panel are integrated on
+`refactor/v13-modular-foundation`. The checked-in userscript and both MV3
+targets use v13.1. The latest published release is v12.0.
+
+- Build with `npm ci`, `npm run build` and `npm run build:chrome`. Chrome loads
+  the unpacked `dist/chrome/` folder.
+- [Desktop verification](research/2026-12-28-gemini/README.md) covers all ten
+  modules on Gemini, including a bounded send, export and cleanup run. The
+  [test ledger](research/2026-12-28-gemini/evidence.md) separates real-page
+  observations from offline adapter tests.
+- Persistently installed MV3 storage, toolbar actions and reload behavior
+  still need a Chrome profile check. The August score applies to its original
+  account and build.
+
+<details>
+<summary>August 2026 archive · v13.0</summary>
+
+## August 2026 snapshot
+
 Updated: 2026-08-01. The local working tree is a **v13.0 release
 candidate**. It is not tagged, committed, pushed, or published; the latest
 published GitHub release remains v12.0. Deterministic code, coverage, Python
@@ -145,7 +166,7 @@ Generated or local-only directories:
 - `node_modules/` — ignored dependencies.
 - `.playwright-mcp/` — ignored local browser/debug logs.
 
-## Current Git Notes
+## Git notes at the time
 
 Git state is mutable and this document is not the source of truth for whether
 the checkout is clean, ahead, or pushed. Use `git status --short --branch` before
@@ -160,7 +181,7 @@ npm audit --audit-level=moderate
 git status --short --branch
 ```
 
-## Current Planning Snapshot
+## Planning snapshot
 
 Current product boundary, acceptance contract, market evidence, and scoring are
 owned by:
@@ -181,3 +202,5 @@ audit when npm connectivity returns, install the packaged extension once in a
 clean distribution browser profile, capture store screenshots, and then decide
 whether to tag, commit, publish, or submit to stores. Those publication actions
 are intentionally outside this uncommitted refactor task.
+
+</details>

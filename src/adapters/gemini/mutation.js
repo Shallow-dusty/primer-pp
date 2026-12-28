@@ -7,8 +7,13 @@ export const mutationMethods = Object.freeze({
     },
 
     matchesInputAreaMutation(mutation) {
-        return Boolean(mutation && mutation.type === 'childList'
-            && closestAny(mutation.target, SELECTORS.INPUT_MUTATION_ROOT.split(', ')));
+        if (mutation?.type === 'attributes' && mutation.attributeName === 'aria-pressed') {
+            return matchesAny(mutation.target, 'gem-segmented-button-row button');
+        }
+        if (mutation?.type !== 'childList') return false;
+        const roots = SELECTORS.INPUT_MUTATION_ROOT.split(', ');
+        return Boolean(closestAny(mutation.target, roots))
+            || Array.from(mutation.addedNodes || []).some(node => matchesAny(node, roots));
     },
 
     matchesHeaderMutation(mutation) {

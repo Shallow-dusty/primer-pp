@@ -1,7 +1,8 @@
 # v14 UI/UX Redesign Plan — 2026-08-01
 
-Status: active handoff document. v13.0 remains the release candidate; v14 scope is the
-visual/interaction layer only — no feature, storage, or architecture changes.
+Status: historical visual handoff. See the [December refresh](2026-12-28-gemini/README.md)
+for current scope, the 200px persistent panel decision, test updates and
+integrated adapter changes. The implementation notes below describe the August snapshot.
 
 This document supersedes nothing in the v13 plan; it consumes the v13 UI shell
 (`src/ui/`) and records a full frontend audit, the v11→v13 visual regression

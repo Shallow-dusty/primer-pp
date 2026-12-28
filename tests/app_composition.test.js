@@ -358,6 +358,8 @@ describe('Gemini watcher wiring', () => {
         deps.registry.isEnabled = () => false;
         assert.equal(wiring.syncModel(), false);
 
+        let surfaceChanges = 0;
+        const unsubscribe = wiring.subscribeSurface(() => surfaceChanges++);
         wiring.watchers[1].callback();
         wiring.watchers[2].callback();
         wiring.watchers[3].callback();
@@ -370,6 +372,10 @@ describe('Gemini watcher wiring', () => {
         assert.equal(guard.match({ type: 'childList', removedNodes: [{ id: 'other' }] }), false);
         assert.equal(guard.match({ type: 'childList', removedNodes: [{ id: 'panel' }] }), true);
         guard.callback();
+        assert.equal(surfaceChanges, 2);
+        unsubscribe();
+        wiring.watchers[2].callback();
+        assert.equal(surfaceChanges, 2);
         wiring.onDOMStructureChange();
         assert.equal(removed, 1);
         assert.equal(structured, 1);

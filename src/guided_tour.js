@@ -1,4 +1,5 @@
 import { GLOBAL_KEYS, PANEL_ID } from './constants.js';
+import { Core } from './core.js';
 import { NativeUI } from './native_ui.js';
 import { createTourController } from './ui/shell/tour_controller.js';
 
@@ -33,6 +34,7 @@ function configurePorts(ports = {}) {
 const controller = createTourController({
     steps: STEPS,
     ui: NativeUI,
+    applyTheme: node => Core.applyTheme(node, Core.resolveTheme(Core.getTheme())),
     getDocument: () => document,
     getWindow: () => window,
     getComputedStyle: element => (

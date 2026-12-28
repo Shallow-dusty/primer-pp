@@ -1,21 +1,21 @@
 # Privacy Policy — Primer++ for Gemini™
 
-_Last updated: 2026-08-01 (v13.0 repository release candidate; not yet published)_
+_Updated 2026-12-28 for the v13.1 development build._
 
 `Primer++ for Gemini™` is an unofficial, open-source browser extension and userscript that adds local insights, collections, archive/export, recipes, search/navigation, annotations, preferences, backup/restore, and other quality-of-life features to [Google Gemini](https://gemini.google.com/). This document describes what the software touches, where the data lives, and what it does **not** do.
 
 ## TL;DR
 
-- **All data stays on your device.** Nothing is uploaded, telemetered, analyzed, or shared.
+- **Primer++ uses local storage.** Sending a message, running a queue or confirming deletion uses Gemini's own page controls and affects your Gemini account.
 - **No network requests** are made by the extension beyond what the Gemini page itself does. The extension does not contact any server, including the developer's.
-- **Conversation text is read only after an explicit transcript archive/export, import, or context-packet action.** Visible text may be stored locally in an archive you deliberately create or import; the software does not silently index, continuously collect, or upload chat bodies.
+- **Search & Navigator is optional.** While enabled, it indexes visible sidebar titles and loaded chat messages in memory. It can also search records you import. It does not crawl unopened conversations to populate the index.
 - **Chat Notes context insertion uses only local metadata and notes.** It can insert saved titles, links, chat IDs, your local note text, or a packet of visible pinned notes into the composer after you click the action; it does not read hidden transcript bodies.
 - **No account, no sign-up, no tracking ID.**
 - **You are the operator and the only audience.** Export your data anytime, delete it anytime.
 
 ## What the extension stores locally
 
-All data is written to `chrome.storage.local` (extension) or the corresponding userscript storage (`GM_setValue` in Tampermonkey / Violentmonkey). Storage is per-browser-profile and never leaves your machine.
+Persistent feature settings and records use `chrome.storage.local` (extension) or the corresponding userscript storage (`GM_setValue` in Tampermonkey / Violentmonkey). The live search index is scoped to the current browser session and account.
 
 Data categories:
 
@@ -26,7 +26,7 @@ Data categories:
 | Recipes | Prompts, templates, variables, tags, and chains you choose to save | `gemini_prompt_vault_<account-scope>` |
 | Message queue | Prompt text you explicitly add to the local queue, including Prompt Vault items you choose to queue | `gemini_message_queue_<your-email>` |
 | Chat notes | Notes and pins you explicitly save for conversations | `gemini_chat_notes_<your-email>` |
-| Local archives and search | Visible transcript records you explicitly archive/import, capture metadata, and the local records/index needed to search or resume them | Account-scoped archive records |
+| Local archives and search | Loaded titles and visible messages in the live index, imported records, and transcript data you select for backup | In-memory search index and explicit exports or restore data |
 | Annotations | Notes, pins, quote anchors, and references you explicitly create | Account-scoped annotation records |
 | Model and UI preferences | Preferred model, locale, theme, width, shortcut, and UI behavior you choose | Preference records |
 | Panel preferences | Floating panel position, current theme, which modules are enabled | `gemini_panel_pos`, `gemini_current_theme`, `gemini_enabled_modules` |
@@ -39,18 +39,19 @@ Legacy keys may use the Gemini account label shown by the page as an **on-device
 To do its job, the content script (`content.js`) reads:
 
 - The currently signed-in account label exposed by Gemini's own UI, solely for local account separation and display.
-- The currently selected model (Flash / Pro / Thinking) from Gemini's mode picker.
+- The selected model and visible thinking level from Gemini's mode picker.
 - Sidebar chat link titles and URLs, so it can render folder markers and counts.
 - Page-level UI state needed by individual features (e.g., whether a message just sent successfully, so the counter can increment).
-- Visible conversation messages only when you explicitly archive/export the current or selected chats, import a local archive, or insert a bounded transcript packet into the composer.
+- Visible conversation messages for enabled search and message navigation, selected quotes and annotations, or a transcript export or context packet you request.
+- The input editor for enabled input statistics, recipe shortcuts, draft protection and queue operations.
 - Saved Chat Notes metadata and note text when you explicitly insert a local context reference or pinned-note packet into the composer.
 
-The extension **does not** continuously read or store:
+### Additional boundaries
 
-- Prompt text you type, unless you explicitly save it to Prompt Vault or add it to Message Queue. Queueing a Prompt Vault item copies that saved prompt text into the local Message Queue store.
-- Conversation bodies, unless you explicitly archive/export visible current/selected chats or import a local archive. Explicitly archived/imported text may remain in the local archive until you delete it.
-- Attachments, images, audio, or any other content inside a conversation.
-- Any other tab, window, or site — the content script only runs on `https://gemini.google.com/*`.
+- Drafts do not become saved prompts or queued messages until you choose to save or enqueue them.
+- A live search index can include messages viewed earlier on this page. Exports, annotations, imported records and restore snapshots may persist after the page closes.
+- Transcript capture records visible text and supported structure. It does not download attachment files.
+- The content script only runs on `https://gemini.google.com/*`.
 
 ## Permissions and why
 

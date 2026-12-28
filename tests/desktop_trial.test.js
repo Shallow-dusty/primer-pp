@@ -238,6 +238,13 @@ describe('Gemini desktop integration', () => {
         const rect = { width:660, height:64 };
         nodes.get('area').getBoundingClientRect = () => rect;
         const controls = adapter.desktopControls();
+        assert.ok(adapter.matchesInputAreaMutation({
+            type:'childList', target:nodes.get('main'), addedNodes:[nodes.get('container')]
+        }));
+        assert.ok(adapter.matchesInputAreaMutation({
+            type:'attributes', attributeName:'aria-pressed', target:nodes.get('task-mode')
+        }));
+        assert.equal(adapter.matchesInputAreaMutation({ type:'childList', target:nodes.get('main') }), false);
         assert.equal(controls.bar, nodes.get('container'));
         assert.equal(controls.bounds, rect);
         assert.equal(controls.mode, 'Chat');
@@ -373,7 +380,15 @@ describe('Gemini desktop integration', () => {
             detectModelKey:()=> 'helium',readThinkingLevel:()=> 'High'
         };
         const tick=()=>{window.dispatchEvent({type:'resize'});window.dispatchEvent({type:'resize'});redraw();};
-        watch({defer(fn){disposed=fn;}},surface,{syncModel(){}},{update(){}},'panel');
+        let notify;
+        const wiring = {
+            syncModel() {},
+            subscribeSurface(callback) {
+                notify = callback;
+                return () => { notify = null; };
+            }
+        };
+        watch({defer(fn){disposed=fn;}},surface,wiring,{update(){}},'panel');
         assert.equal(panel.style.right,'1px');
         assert.equal(panel.style.maxHeight,'548px');
         assert.equal(panel.scrollTop,0);
@@ -396,11 +411,45 @@ describe('Gemini desktop integration', () => {
         box.width=0;tick();
         box.width=900;box.height=0;tick();
         box=null;bar=null;tick();
+        panel.scrollHeight=236;
         panel.style.left='33px';tick();
         assert.equal(panel.style.left,'33px');
+        panel.style.left = '800px';
+        panel.style.top = '124px';
+        tick();
+        assert.equal(panel.style.left, '800px');
+        globalThis.innerWidth = 390;
+        tick();
+        assert.equal(panel.style.left, 'auto');
+        assert.equal(panel.style.right, '12px');
+        globalThis.innerWidth = 1024;
+        globalThis.innerHeight = 320;
+        tick();
+        assert.equal(panel.style.left, 'auto');
+        globalThis.innerHeight = 624;
+        tick();
+        assert.equal(panel.style.left, '800px');
+        assert.equal(panel.style.top, '124px');
+        assert.equal(panel.style.maxHeight, '500px');
+        assert.equal(panel.style.right, 'auto');
         panel.remove();tick();
+        const replacement = make('section','panel',document.body);
+        replacement.offsetWidth = 200;
+        const before = observerCount;
+        notify();
+        redraw();
+        assert.ok(observerCount > before);
+        assert.equal(replacement.style.right, '220px');
+        bar = {};
+        box = { width: 660, height: 64, right: 790, top: 260, bottom: 324 };
+        task = true;
+        notify();
+        redraw();
+        assert.equal(replacement.style.right, '17px');
+        assert.equal(button.disabled, true);
         assert.ok(observerCount>0);
         disposed();
+        assert.equal(notify, null);
         assert.equal(redraw,null);
         assert.equal(window.listenerCount('resize'),0);
     });

@@ -9,7 +9,7 @@ export function createPanelShellCss(panelId) {
                 /* Stay under the dialog portal (2147483647) so modals always paint above the panel. */
                 position: fixed; z-index: 2147483000;
                 width: min(200px, calc(100vw - 24px)); box-sizing:border-box;
-                background: var(--bg);
+                background: var(--bg); color: var(--primer-ink, var(--text-main));
                 backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
                 -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
                 border: 1px solid var(--border); border-radius: var(--primer-ui-radius-lg, 16px);
@@ -120,7 +120,7 @@ export function createPanelShellCss(panelId) {
                 font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             }
             .gemini-details-view {
-                height: 0; opacity: 0; overflow: hidden; background: var(--detail-bg, rgba(0,0,0,0.1));
+                height: 0; opacity: 0; overflow: hidden; background: var(--primer-surface, var(--bg));
                 padding: 0 12px;
                 transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                             padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -239,7 +239,8 @@ export function createPanelShellCss(panelId) {
                 color: var(--text-main, #fff); border-radius: 6px; padding: 4px 8px; font-size: 11px; min-height: 44px;
             }
             .settings-number-input { width: 80px; text-align: center; }
-            .settings-usage-chart { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px; margin-top: 4px; overflow-x: auto; }
+            .settings-usage-chart { background: var(--btn-bg); border-radius: 8px; padding: 10px; margin-top: 4px; }
+            .settings-usage-chart svg { display: block; width: 100%; height: auto; }
             .settings-btn {
                 background: var(--btn-bg, rgba(255,255,255,0.05)); border: 1px solid transparent;
                 color: var(--text-sub, #9aa0a6); border-radius: 8px; padding: 8px 12px; font-size: 11px;
@@ -428,7 +429,7 @@ export function createPanelShellCss(panelId) {
             .details-tab:hover { background: var(--row-hover); color: var(--text-main); }
             .details-tab.active,
             .details-tab[aria-selected="true"] {
-                background: var(--accent); color: #000; font-weight: 600;
+                background: var(--accent); color: var(--primer-surface); font-weight: 600;
             }
 
             .primer-search-navigator { font-size: 12px; line-height: 1.45; }
@@ -444,6 +445,7 @@ export function createPanelShellCss(panelId) {
             .primer-search-navigator button { cursor: pointer; }
             .primer-search-navigator button:disabled { opacity: .55; cursor: default; }
             .primer-search-filter button { grid-column: 2; font-size: 16px; margin-left: 4px; }
+            .primer-search-filter input::-webkit-search-cancel-button { display: none; }
             .primer-search-filter button:disabled { display: none; }
             .primer-search-navigator form > div { display: grid; gap: 5px; }
             .primer-search-navigator button[type=submit] { color: var(--accent); font-weight: 600; }
@@ -534,7 +536,12 @@ export function createPanelShellCss(panelId) {
                 opacity: 0.65; margin-left: 0;
             }
             .onboarding-info-btn:hover { opacity: 1; color: var(--accent, #8ab4f8); }
-            .gc-tour-button { min-height: 44px; }
+            .gc-tour-button {
+                min-height: 44px; border: 0; border-radius: 10px; padding: 0 10px;
+                background: transparent; color: inherit; font: inherit; cursor: pointer;
+            }
+            .gc-tour-button:hover { background: var(--row-hover); }
+            .gc-tour-button[data-variant=primary] { background: var(--accent); color: var(--primer-surface); }
             .calibration-chat-hint { font-size: 10px; color: var(--text-sub); opacity: 0.5; margin-top: 2px; }
             .calibration-apply { margin-top: 12px; font-weight: 600; }
 

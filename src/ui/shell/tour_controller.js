@@ -64,7 +64,7 @@ export function createTourController(options = {}) {
             tooltip.setAttribute('aria-modal', 'false');
             tooltip.setAttribute('aria-label', ui.t('Primer++ 引导教程', 'Primer++ guided tour'));
             // Theme vars come from the active Primer++ theme (fallbacks keep the legacy dark look).
-            tooltip.style.cssText = 'position:fixed;z-index:2147483647;background:var(--bg,#1a1a2e);color:var(--text-main,#e0e0e0);border:1px solid var(--border,rgba(138,180,248,0.3));border-radius:10px;padding:14px 16px;max-width:280px;font-size:13px;line-height:1.5;box-shadow:0 8px 32px rgba(0,0,0,0.4);';
+            tooltip.style.cssText = 'position:fixed;z-index:2147483647;background:var(--primer-surface,#202124);color:var(--primer-ink,#e3e3e3);border:1px solid var(--border,#888);border-radius:14px;padding:14px 16px;max-width:min(280px,100vw - 50px);font:13px/1.5 "Google Sans",Roboto,sans-serif;box-shadow:0 8px 32px #0005;';
             if (applyTheme) applyTheme(tooltip);
             const blocker = documentRef.createElement('div');
             blocker.setAttribute('aria-hidden', 'true');

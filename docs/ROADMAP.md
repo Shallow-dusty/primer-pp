@@ -1,9 +1,23 @@
 # Roadmap
 
+## 2026-12-28 · Desktop follow-up
+
+The desktop compatibility changes and 200px panel are integrated in v13.1.
+See the [verified module paths](research/2026-12-28-gemini/README.md).
+Before a wider release, verify extension storage across a browser restart,
+test account switching and compare menu availability on additional account
+types. Include regenerated answers, long virtualized conversations and native
+Task rows when checking message navigation and bulk selection.
+
+<details>
+<summary>August 2026 archive · v13.0</summary>
+
+## August 2026 release plan
+
 Updated: 2026-08-01. The local tree is a v13.0 release candidate; v12.0
 remains the latest published release.
 
-This is the maintained roadmap. It replaces the old full feature brainstorming document, which mixed implemented features, speculative ideas, and stale project naming.
+This section records the release plan as it stood on 2026-08-01.
 
 ## v13.0 Release Candidate
 
@@ -67,3 +81,5 @@ retained as explicit non-critical partial evidence rather than being waived.
 Keep the product focused on Gemini web power users: local-first data,
 recoverable workflows, explicit user intent, honest capability health, native
 coexistence, and dual userscript/MV3 distribution.
+
+</details>

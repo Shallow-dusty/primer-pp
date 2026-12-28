@@ -2,6 +2,15 @@
 
 > Formerly known as "Gemini Counter Pro" (v1–v8) → "Gemini Primer++" (v9–v10.17) → "Primer++ for Gemini™" (v10.17+)
 
+## Unreleased — v13.1 desktop compatibility
+
+- Kept the 200px panel. Its default position follows the composer, and expanded tools fit in a two-row grid when all eight tabs are available.
+- Updated the model picker, thinking-level badge, daily goal and Usage link. Usage exports include observed desktop models and preserve the older model columns.
+- Restricted draft insertion, queue sends and custom keyboard shortcuts to verified Chat surfaces. Queue preflight preserves drafts and pauses during generation.
+- Repaired transcript capture, message navigation, local search, quoting, native export placement and reading widths. Bulk selection follows the visible filtered list and verifies the owning menu before each action.
+- Updated the first-run tour, settings switches and Chinese labels. Added a Chrome-specific unpacked build with `npm run build:chrome`.
+- [Recorded desktop verification](docs/research/2026-12-28-gemini/README.md) covers the ten modules, the supported account scope and the remaining installation check.
+
 ## Unreleased — v13.0 release candidate
 
 > _2026-08-01 repository candidate. No v13 tag, GitHub release, Chrome Web Store submission, or Greasyfork publication has been created._

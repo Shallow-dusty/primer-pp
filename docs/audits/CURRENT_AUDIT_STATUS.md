@@ -1,5 +1,18 @@
 # Current Audit Status
 
+## 2026-12-28 · v13.1
+
+The [desktop verification](../research/2026-12-28-gemini/README.md)
+covers mode detection, draft preservation, model selection, message
+locators, scoped bulk actions and 200px layout checks. The [test ledger](../research/2026-12-28-gemini/evidence.md)
+records the exact builds. The optional search index includes visible chat text
+while enabled. [Privacy details](../../PRIVACY.md) describe its scope.
+
+<details>
+<summary>August 2026 archive · v13.0</summary>
+
+## Historical audit
+
 Updated: 2026-08-01 — v13.0 repository release candidate. The latest published release remains v12.0.
 
 Deterministic source, architecture, coverage, Python-tooling, and dual-build gates are green. Bounded logged-in and local-harness matrices exercised every major feature surface, responsive/dialog behavior, failure recovery, privacy/network boundaries, and exact owned-chat cleanup. The strict current-account result is 38.5/40 (96.25%); every critical row passes.
@@ -74,3 +87,5 @@ python -m unittest discover -s tests/python -p "test_*.py"
 npm run build
 npm audit --audit-level=moderate
 ```
+
+</details>

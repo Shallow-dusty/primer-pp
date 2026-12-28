@@ -122,5 +122,10 @@ describe('main panel semantic controls', () => {
         assert.match(componentSource, /control\.setAttribute\('role', 'switch'\)/);
         assert.match(styleSource, /\.module-capability-status\[data-capability-state='degraded'\]/);
         assert.match(styleSource, /@media \(prefers-reduced-motion: reduce\)/);
+        assert.match(styleSource, /\.settings-modal input\[role="switch"\]\s*\{\s*appearance: none/);
+        assert.match(styleSource, /\.details-tab-bar\s*\{\s*position: sticky/);
+        assert.match(styleSource, /background: var\(--bg\); color: var\(--primer-ink, var\(--text-main\)\)/);
+        assert.match(styleSource, /\.settings-usage-chart svg \{[^}]*width: 100%; height: auto/);
+        assert.match(styleSource, /\.primer-search-filter input::-webkit-search-cancel-button \{ display: none/);
     });
 });

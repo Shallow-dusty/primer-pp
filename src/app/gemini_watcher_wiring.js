@@ -25,6 +25,16 @@ export function createGeminiWatcherWiring({
     }
 
     const hasPanel = () => Boolean(documentRef.getElementById(panelId));
+    const surfaceListeners = new Set();
+
+    function subscribeSurface(listener) {
+        surfaceListeners.add(listener);
+        return () => surfaceListeners.delete(listener);
+    }
+
+    function surfaceChanged() {
+        for (const notify of surfaceListeners) notify();
+    }
 
     function syncModel() {
         if (!registry.isEnabled('counter')) return false;
@@ -44,6 +54,7 @@ export function createGeminiWatcherWiring({
     function inputChanged() {
         nativeUI.markDirtyByZone('input');
         nativeUI.tick();
+        surfaceChanged();
     }
 
     function headerChanged() {
@@ -82,10 +93,13 @@ export function createGeminiWatcherWiring({
                 if (mutation.type !== 'childList' || !mutation.removedNodes?.length) return false;
                 return Array.from(mutation.removedNodes).some(node => node.id === panelId);
             },
-            callback: onPanelRemoved,
+            callback() {
+                onPanelRemoved();
+                surfaceChanged();
+            },
             debounce: 500
         })
     ]);
 
-    return Object.freeze({ watchers, syncModel, onDOMStructureChange });
+    return Object.freeze({ watchers, syncModel, subscribeSurface, onDOMStructureChange });
 }

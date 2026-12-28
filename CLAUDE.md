@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run build              # Build both userscript + extension
 npm run build:userscript   # Build userscript only → primer-pp.user.js
 npm run build:extension    # Build extension only → dist/extension/
+npm run build:chrome       # Chrome-only manifest → dist/chrome/
+node tests/browser/desktop-replay.mjs --check
 npm run test:fast          # Run node:test without coverage instrumentation
 npm test                   # Per-file coverage gate for all shipped JavaScript
 python -m unittest discover -s tests/python -p "test_*.py"  # Store-tooling tests
@@ -20,11 +22,11 @@ npm audit --audit-level=moderate
 
 **Dual-platform project**: one codebase produces a Tampermonkey/Violentmonkey **userscript** and a Chrome/Edge/Firefox **browser extension** (MV3). Product behavior is shared; thin platform adapters provide storage and runtime capabilities. Public branding is `Primer++ for Gemini™`. The repository version sources are `src/constants.js`, `src/meta.txt`, and `src/platforms/extension/manifest.json`; keep generated `primer-pp.user.js` and release-facing docs aligned. `package.json` intentionally has no version.
 
-The local repository is a **v13.0 release candidate**. The latest published release remains **v12.0** until an explicit release workflow creates and publishes v13 artifacts.
+The current development version is **v13.1**. See the [desktop checks](docs/research/2026-12-28-gemini/README.md) for the real Chrome results. The latest published release remains **v12.0**.
 
 ### Build Pipeline
 
-`scripts/build.js` delegates to the testable `scripts/build_core.js` and esbuild:
+`scripts/build.js` delegates to `scripts/build_core.js`. The minified build runs esbuild, compacts marked style templates and uses Terser for local identifier mangling. Public property names stay intact.
 
 - **Userscript**: `src/main.js` → minified IIFE with the `src/meta.txt` banner → tracked `primer-pp.user.js`.
 - **Extension**: bundles the GM compatibility bootstrap and `src/main.js`, waits for `chrome.storage.local` preload, then emits a minified async IIFE at ignored `dist/extension/content.js` with manifest, background worker, and icons.

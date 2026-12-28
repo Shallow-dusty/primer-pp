@@ -669,7 +669,8 @@ describe('tour residual behavior', () => {
         const timer = t.mock.method(globalThis, 'setTimeout', () => 1);
         controller.start(complete);
         assert.equal(tooltip.getAttribute('role'), 'dialog');
-        assert.match(tooltip.style.cssText, /background:var\(--bg,/);
+        assert.match(tooltip.style.cssText, /background:var\(--primer-surface,/);
+        assert.match(tooltip.style.cssText, /color:var\(--primer-ink,/);
         assert.equal(target.scrollCalls, 1);
         assert.equal(tooltip.isConnected, false);
         assert.equal(timer.mock.callCount(), 1);
